@@ -1,6 +1,8 @@
 package patternart.core.render;
 
 import patternart.core.color.Palette;
+import patternart.core.fill.BandSettings;
+import patternart.core.fill.Interlace;
 import patternart.core.fill.RenderMode;
 import patternart.core.geom.Polylines;
 import patternart.core.geom.Segment;
@@ -68,6 +70,11 @@ public final class SceneRenderer {
             List<Polylines.Polyline> lines = Polylines.chain(segs, 1e-4);
             double band = Math.max(minStrokePx, look.band().widthMm * pxPerMm);
             double contour = look.band().contourMm * pxPerMm;
+            if (look.band().interlace) {
+                drawInterlace(lines, look.band(), pal, canvas, pxPerMm, offsetX, offsetY, band,
+                        contour > 0 ? Math.max(contour, minStrokePx / 2) : 0);
+                return;
+            }
             if (contour > 0) {
                 canvas.stroke(Colors.parse(pal.contour()), band + 2 * Math.max(contour, minStrokePx / 2), null, true);
                 for (Polylines.Polyline pl : lines) {
@@ -82,6 +89,100 @@ public final class SceneRenderer {
             Integer color = filled ? Colors.parse(pal.contour(), pattern.opacity()) : null;
             drawRole(scene, style, LineRole.PATTERN, canvas, pxPerMm, offsetX, offsetY, minStrokePx, color);
         }
+    }
+
+    /**
+     * Flechtband: Schatten aller Bänder auf die Felder, dann alle Bänder, dann an jeder Kreuzung das obere Band
+     * als kurzes Stück noch einmal darüber, mit seinem Schatten auf dem unteren Band.
+     */
+    private static void drawInterlace(List<Polylines.Polyline> lines, BandSettings bs, Palette pal, Canvas canvas,
+                                      double pxPerMm, double ox, double oy, double band, double contour) {
+        Interlace.Result res = Interlace.compute(lines, 1e-4);
+        double total = band + 2 * contour;
+        boolean shadow = bs.shadow && bs.shadowOpacity > 0;
+        int shadowColor = Colors.parse("#000000", Math.max(0, Math.min(1, bs.shadowOpacity)));
+        double d = bs.shadowMm * pxPerMm, blur = bs.shadowBlurMm * pxPerMm;
+        List<double[]> all = new ArrayList<>();
+        List<Boolean> closed = new ArrayList<>();
+        for (Polylines.Polyline pl : lines) {
+            if (pl.points().size() >= 2) {
+                all.add(xy(pl.points(), false, pxPerMm, ox, oy));
+                closed.add(pl.closed());
+            }
+        }
+        if (shadow) {
+            if (canvas.supportsMask()) {
+                canvas.beginMask();
+                canvas.stroke(0xffffffff, total, null, true);
+                for (int i = 0; i < all.size(); i++) {
+                    canvas.polyline(all.get(i), closed.get(i));
+                }
+                canvas.endMask(shadowColor, blur, d, d, null, 0);
+            } else {
+                canvas.stroke(shadowColor, total, null, true);
+                for (int i = 0; i < all.size(); i++) {
+                    canvas.polyline(shift(all.get(i), d), closed.get(i));
+                }
+            }
+        }
+        drawBands(all, closed, pal, canvas, band, contour);
+
+        List<double[]> over = new ArrayList<>(), overContour = new ArrayList<>(), overShadow = new ArrayList<>(),
+                under = new ArrayList<>();
+        // Kontur des oberen Stücks etwas kürzer: sonst bleibt an den Stückenden eine feine Naht im Band sichtbar
+        double trim = 1.5 / pxPerMm;
+        for (Interlace.Crossing c : res.crossings()) {
+            double sin = Math.max(0.25, c.sinAngle());
+            double half = Math.min(total * 3, (total / 2) / sin + total * 0.2) / pxPerMm;
+            Interlace.Strand os = res.strands().get(c.overStrand()), us = res.strands().get(c.underStrand());
+            over.add(xy(os.piece(c.overPos() - half, c.overPos() + half), false, pxPerMm, ox, oy));
+            overContour.add(xy(os.piece(c.overPos() - half + trim, c.overPos() + half - trim), false, pxPerMm, ox, oy));
+            double ext = total / pxPerMm;
+            // Schattenstück länger als das sichtbare Stück, damit der Schatten nicht stumpf am Stückende abbricht
+            overShadow.add(xy(os.piece(c.overPos() - half - ext, c.overPos() + half + ext), false, pxPerMm, ox, oy));
+            double[] ur = us.straightRange(c.underPos(), half + ext, half + ext, Math.toRadians(30));
+            under.add(xy(us.piece(ur[0], ur[1]), false, pxPerMm, ox, oy));
+        }
+        if (shadow && canvas.supportsMask() && !over.isEmpty()) {
+            canvas.beginMask();
+            canvas.stroke(0xffffffff, total, null, true);
+            for (double[] xy : overShadow) {
+                canvas.polyline(xy, false);
+            }
+            canvas.endMask(shadowColor, blur, d, d, under, total);
+        }
+        if (contour > 0) {
+            canvas.stroke(Colors.parse(pal.contour()), total, null, true);
+            for (double[] xy : overContour) {
+                canvas.polyline(xy, false);
+            }
+        }
+        canvas.stroke(Colors.parse(pal.band()), band, null, true);
+        for (double[] xy : over) {
+            canvas.polyline(xy, false);
+        }
+    }
+
+    private static void drawBands(List<double[]> lines, List<Boolean> closed, Palette pal, Canvas canvas,
+                                  double band, double contour) {
+        if (contour > 0) {
+            canvas.stroke(Colors.parse(pal.contour()), band + 2 * contour, null, true);
+            for (int i = 0; i < lines.size(); i++) {
+                canvas.polyline(lines.get(i), closed.get(i));
+            }
+        }
+        canvas.stroke(Colors.parse(pal.band()), band, null, true);
+        for (int i = 0; i < lines.size(); i++) {
+            canvas.polyline(lines.get(i), closed.get(i));
+        }
+    }
+
+    private static double[] shift(double[] xy, double d) {
+        double[] out = xy.clone();
+        for (int i = 0; i < out.length; i++) {
+            out[i] += d;
+        }
+        return out;
     }
 
     private static void drawRole(Scene scene, Style style, LineRole role, Canvas canvas, double pxPerMm,

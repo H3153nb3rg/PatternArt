@@ -26,4 +26,27 @@ public interface Canvas {
 
     /** Gefülltes Polygon; xy = x0, y0, x1, y1, ... */
     void fillPolygon(double[] xy, int argb);
+
+    /** true, wenn die Zeichenfläche weiche Schattenebenen ({@link #beginMask}, {@link #endMask}) kann. */
+    default boolean supportsMask() {
+        return false;
+    }
+
+    /** Alles bis {@link #endMask} wird nicht sichtbar gezeichnet, sondern als Maske gesammelt (Farbe egal). */
+    default void beginMask() {
+    }
+
+    /**
+     * Färbt die gesammelte Maske ein, zeichnet sie weich und versetzt auf die Fläche.
+     *
+     * @param argb         Farbe mit Deckkraft
+     * @param blurPx       Weichheit in Pixeln
+     * @param dxPx         Versatz nach rechts
+     * @param dyPx         Versatz nach unten
+     * @param clipLines    nur innerhalb dieser Linienzüge (Breite {@code clipWidthPx}) zeichnen; {@code null} = überall
+     * @param clipWidthPx  Breite der Linienzüge für den Zuschnitt
+     */
+    default void endMask(int argb, double blurPx, double dxPx, double dyPx, java.util.List<double[]> clipLines,
+                         double clipWidthPx) {
+    }
 }

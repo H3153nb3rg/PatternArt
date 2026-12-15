@@ -100,4 +100,66 @@ class RasterExporterTest {
                 .filter(c -> colors.contains(Integer.parseInt(c.substring(1), 16))).count();
         assertTrue(fieldColors >= 2, "mindestens zwei Feldfarben erwartet, gefunden " + fieldColors);
     }
+
+    @Test
+    void interlaceAddsShadowAndCrossings() {
+        Variant v = patternart.core.io.StylePresets.byId("sikandra").load();
+        v.format = PageFormat.A4;
+        v.dpi = 60;
+        BufferedImage flat = RasterExporter.render(v);
+        v.band.interlace = true;
+        v.band.shadow = false;
+        BufferedImage woven = RasterExporter.render(v);
+        v.band.shadow = true;
+        v.band.shadowOpacity = 0.5;
+        BufferedImage shaded = RasterExporter.render(v);
+        long wovenDiff = diff(flat, woven), shadowDiff = diff(woven, shaded);
+        assertTrue(wovenDiff > 50, "Kreuzungen sollten anders aussehen: " + wovenDiff);
+        assertTrue(shadowDiff > wovenDiff, "Schatten sollte viele Pixel abdunkeln: " + shadowDiff);
+        assertTrue(darker(woven, shaded) > 0.95, "Schatten macht nur dunkler");
+    }
+
+    @Test
+    void boxBlurKeepsSumAndSpreads() {
+        byte[] px = new byte[21 * 21];
+        px[10 * 21 + 10] = (byte) 255;
+        for (int i = 0; i < 9; i++) {
+            px[(9 + i / 3) * 21 + 9 + i % 3] = (byte) 255;
+        }
+        Blur.box(px, 21, 21, 2, 3);
+        assertTrue((px[10 * 21 + 10] & 0xFF) < 255, "Mitte wird weicher");
+        assertTrue((px[10 * 21 + 15] & 0xFF) > 0, "Rand bekommt etwas ab");
+        assertEquals(0, px[0] & 0xFF, "Ecke bleibt leer");
+    }
+
+    private static long diff(BufferedImage a, BufferedImage b) {
+        long n = 0;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (a.getRGB(x, y) != b.getRGB(x, y)) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /** Anteil der geänderten Pixel, die dunkler geworden sind. */
+    private static double darker(BufferedImage a, BufferedImage b) {
+        long changed = 0, dark = 0;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                int p = a.getRGB(x, y), q = b.getRGB(x, y);
+                if (p != q) {
+                    changed++;
+                    int lp = (p >> 16 & 0xFF) + (p >> 8 & 0xFF) + (p & 0xFF);
+                    int lq = (q >> 16 & 0xFF) + (q >> 8 & 0xFF) + (q & 0xFF);
+                    if (lq <= lp) {
+                        dark++;
+                    }
+                }
+            }
+        }
+        return changed == 0 ? 0 : (double) dark / changed;
+    }
 }

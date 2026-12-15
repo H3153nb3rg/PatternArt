@@ -58,7 +58,7 @@ Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakt
 | Sikandra | 8er-Sterne, weiße Marmorbänder auf rotem Sandstein |
 | Plus Mashhad twist | 8er-Sterne und Kreuze mit Drehung 10° |
 | Samarkand | 12er-Rosetten nach Lee |
-| Banding Mashhad | breite Bänder um 16er-Rosetten; Über-unter-Flechtung folgt in Phase 5 |
+| Banding Mashhad | breite Flechtbänder um 16er-Rosetten, über/unter mit dezentem Schatten |
 | Grid pattern (Tony Lee) | Zwölfeckraster mit sichtbaren Konstruktionslinien |
 | Dekagonales Raster, Yazd | 10er-Rosetten nach Lee |
 | Mausoleum Moulay Ismail | 24er-Rosetten nach Lee mit 12er-Sternen, Zellij-Farben |
@@ -80,6 +80,8 @@ schreibt `output\stilblatt.png` und erzeugt die JSON-Dateien neu. Extended Yazd 
 | Fläche | Felder gefärbt nach Formklasse, darüber feine Musterlinien |
 | Fläche mit Bändern | Felder plus flache Bänder mit Kontur, wie bei Zellij |
 
+**Flechtband:** In der Darstellung „Fläche mit Bändern“ schaltet der Knopf „Flechtband“ (Taste `i`) die Über-unter-Flechtung ein. An jeder Kreuzung liegt abwechselnd das eine oder das andere Band oben, entlang jedes Bandes also immer über, unter, über. Dazu kommt ein dezenter Schattenwurf (Licht von oben links): die Bänder werfen einen weichen Schatten auf die Felder, und das obere Band an jeder Kreuzung auf das untere. Der Regler „Schatten“ stellt die Deckkraft ein, 0 schaltet ihn ab. Den Schatten gibt es nur beim Flechtband. In der JSON stehen die Werte unter `band`: `interlace`, `shadow`, `shadowMm` (Versatz), `shadowBlurMm` (Weichheit), `shadowOpacity`.
+
 Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen dieselbe Farbe, benachbarte Formklassen möglichst verschiedene.
 
 **Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe), `sandstein` (roter Sandstein, weißer Marmor), `timuriden` (Türkis, Kobalt, Weiß auf Ziegel), `iznik` (Kobalt, Türkis, Tomatenrot, Grün auf Weiß), `gitter` (Holzstege, dunkle Durchbrüche, für Fläche mit Bändern), `blau-weiss` (Thatta), `marmor` (Pietra dura, Itimad-ud-Daula), `gold-lapis` (mamlukische Koran-Illumination) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
@@ -88,7 +90,7 @@ Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen 
 
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
 
 | Taste | Wirkung |
 | --- | --- |
@@ -102,6 +104,7 @@ Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktab
 | `f` | Darstellung: Linien, Fläche, Fläche mit Bändern |
 | `l` | nächste Palette |
 | `z` | Farbzone: aus, jede 2., 3., 4. Rosette |
+| `i` | Flechtband ein/aus (bei Fläche mit Bändern) |
 | `r` / `R` | Zufallsvariante: gleicher Typ / alles |
 | `v` | Variantenblatt (4 × 4) |
 | `s` / `o` | Variante speichern / öffnen |

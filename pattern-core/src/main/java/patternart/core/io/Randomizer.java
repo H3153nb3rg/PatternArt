@@ -57,6 +57,7 @@ public final class Randomizer {
             v.band.widthMm = Math.round((1 + r.nextDouble() * 4) * 10) / 10.0;
             v.zone.enabled = r.nextDouble() < 0.3;
             v.zone.every = 2 + r.nextInt(3);
+            v.band.interlace = r.nextDouble() < 0.5;
         }
         return v;
     }

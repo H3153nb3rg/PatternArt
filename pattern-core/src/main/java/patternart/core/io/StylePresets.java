@@ -120,7 +120,7 @@ public final class StylePresets {
                             v.band.widthMm = 2;
                         }),
                 new Preset("mashhad-band", "Banding Mashhad",
-                        "breite Bänder um 16er-Rosetten; Über-unter-Flechtung kommt in Phase 5",
+                        "breite Flechtbänder um 16er-Rosetten, über/unter mit dezentem Schatten",
                         v -> {
                             v.tiling = "sechzehn";
                             v.contactAngle = 72;
@@ -129,6 +129,7 @@ public final class StylePresets {
                             v.fill.paletteName = "isfahan";
                             v.band.widthMm = 5;
                             v.band.contourMm = 0.5;
+                            v.band.interlace = true;
                         }),
                 new Preset("tony-lee", "Grid pattern (Tony Lee)",
                         "Muster aus dem Polygonraster, Raster und Hilfslinien sichtbar",
