@@ -124,6 +124,14 @@ public class PreviewApp extends PApplet {
                 () -> variant.twist, x -> variant.twist = x, this::isHankin));
         widgets.add(new Slider("Rosette", "%.2f", () -> 0, () -> 2, 0.05,
                 () -> variant.rosette, x -> variant.rosette = x, this::isHankin));
+        widgets.add(new Slider("Schwung", "%.2f", () -> -1, () -> 1, 0.05,
+                () -> variant.swirl, x -> variant.swirl = x, this::isHankin));
+        widgets.add(new Slider("Schleifen", "%.2f", () -> 0, () -> 1, 0.05,
+                () -> variant.loop, x -> variant.loop = x, this::isHankin));
+        widgets.add(new Slider("Kreise", "%.2f", () -> 0, () -> 1.5, 0.01,
+                () -> variant.circle, x -> variant.circle = x, this::isHankin));
+        widgets.add(new Button(() -> "Kreise: " + (variant.circleOnly ? "nur Kreise" : "mit Sternlinien"),
+                () -> variant.circleOnly = !variant.circleOnly, () -> isHankin() && variant.circle > 0));
         widgets.add(new Slider("Rapporte", "%.1f", () -> 1, () -> 16, 0.5,
                 () -> variant.columns, x -> variant.columns = x, () -> true));
         widgets.add(new Slider("Musterlinie", "%.1f mm", () -> 0.1, () -> 3, 0.1,
@@ -312,12 +320,8 @@ public class PreviewApp extends PApplet {
         noStroke();
         fill(0x22);
         rect(x0, 0, SIDEBAR, height);
-        fill(0xEE);
-        textSize(16);
-        textAlign(LEFT, BASELINE);
-        text("PatternArt", x, 32);
         textSize(13);
-        float y = 48;
+        float y = 48 - scroll;
         for (Widget wd : widgets) {
             if (!wd.visible()) {
                 continue;
@@ -332,8 +336,35 @@ public class PreviewApp extends PApplet {
                 + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi", x, y);
         y += 20;
         text("Tasten: r Zufall, v Blatt, s speichern, e Export, w Video", x, y);
+        // Seitenleiste mit dem Mausrad verschiebbar, wenn nicht alles passt
+        float content = y + scroll + 10;
+        maxScroll = Math.max(0, content - (height - 44));
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        fill(0x22);
+        rect(x0, 0, SIDEBAR, 44);
+        rect(x0, height - 40, SIDEBAR, 40);
+        fill(0xEE);
+        textSize(16);
+        text("PatternArt", x, 32);
+        textSize(13);
+        if (maxScroll > 0) {
+            fill(0x88);
+            textAlign(RIGHT, BASELINE);
+            text(scroll < maxScroll ? "Mausrad: mehr ▾" : "▴", x + w, 32);
+            textAlign(LEFT, BASELINE);
+        }
         fill(busy ? color(240, 190, 80) : color(150, 210, 150));
         text(status, x, height - 20);
+    }
+
+    private float scroll, maxScroll;
+
+    @Override
+    public void mouseWheel(processing.event.MouseEvent e) {
+        if (mouseX >= width - SIDEBAR) {
+            scroll = Math.max(0, Math.min(maxScroll, scroll + e.getCount() * 40));
+            redraw();
+        }
     }
 
     @Override

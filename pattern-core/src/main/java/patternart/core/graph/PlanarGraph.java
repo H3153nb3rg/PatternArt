@@ -40,9 +40,27 @@ public final class PlanarGraph {
             c.add(1.0);
             cuts.add(c);
         }
-        for (int i = 0; i < segments.size(); i++) {
+        // Sortieren nach linkem Rand und nur Strecken mit überlappenden Umrissen prüfen (bei Kurven viele kurze Stücke)
+        int n = segments.size();
+        double[] minX = new double[n], maxX = new double[n], minY = new double[n], maxY = new double[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
             Segment s = segments.get(i);
-            for (int j = i + 1; j < segments.size(); j++) {
+            minX[i] = Math.min(s.a().x(), s.b().x()) - tolerance;
+            maxX[i] = Math.max(s.a().x(), s.b().x()) + tolerance;
+            minY[i] = Math.min(s.a().y(), s.b().y()) - tolerance;
+            maxY[i] = Math.max(s.a().y(), s.b().y()) + tolerance;
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, (x, y) -> Double.compare(minX[x], minX[y]));
+        for (int oi = 0; oi < n; oi++) {
+            int i = order[oi];
+            Segment s = segments.get(i);
+            for (int oj = oi + 1; oj < n && minX[order[oj]] <= maxX[i]; oj++) {
+                int j = order[oj];
+                if (minY[j] > maxY[i] || maxY[j] < minY[i]) {
+                    continue;
+                }
                 Segment t = segments.get(j);
                 double[] st = segmentIntersection(s, t, tolerance);
                 if (st != null) {

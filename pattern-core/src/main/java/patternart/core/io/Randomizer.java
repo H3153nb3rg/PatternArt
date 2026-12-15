@@ -59,6 +59,23 @@ public final class Randomizer {
             v.zone.every = 2 + r.nextInt(3);
             v.band.interlace = r.nextDouble() < 0.5;
         }
+        // Phase 6, am Ende gezogen, damit ältere Startwerte ihre übrigen Werte behalten
+        v.swirl = 0;
+        v.loop = 0;
+        v.circle = 0;
+        v.circleOnly = false;
+        if (!EightFoldStarConstruction.ID.equals(v.generator)) {
+            if (r.nextDouble() < 0.2) {
+                v.swirl = Math.round((r.nextBoolean() ? 1 : -1) * (0.15 + r.nextDouble() * 0.45) * 20) / 20.0;
+            }
+            if (r.nextDouble() < 0.2) {
+                v.loop = Math.round((0.2 + r.nextDouble() * 0.4) * 20) / 20.0;
+            }
+            if (r.nextDouble() < 0.1) {
+                v.circle = Math.round((0.7 + r.nextDouble() * 0.7) * 100) / 100.0;
+                v.circleOnly = r.nextDouble() < 0.3;
+            }
+        }
         return v;
     }
 }

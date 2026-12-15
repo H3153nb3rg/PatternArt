@@ -117,7 +117,7 @@ public final class SceneRenderer {
                 for (int i = 0; i < all.size(); i++) {
                     canvas.polyline(all.get(i), closed.get(i));
                 }
-                canvas.endMask(shadowColor, blur, d, d, null, 0);
+                canvas.endMask(shadowColor, blur, d, d, null, null, 0);
             } else {
                 canvas.stroke(shadowColor, total, null, true);
                 for (int i = 0; i < all.size(); i++) {
@@ -137,7 +137,7 @@ public final class SceneRenderer {
             Interlace.Strand os = res.strands().get(c.overStrand()), us = res.strands().get(c.underStrand());
             over.add(xy(os.piece(c.overPos() - half, c.overPos() + half), false, pxPerMm, ox, oy));
             overContour.add(xy(os.piece(c.overPos() - half + trim, c.overPos() + half - trim), false, pxPerMm, ox, oy));
-            double ext = total / pxPerMm;
+            double ext = 0.6 * total / pxPerMm;
             // Schattenstück länger als das sichtbare Stück, damit der Schatten nicht stumpf am Stückende abbricht
             overShadow.add(xy(os.piece(c.overPos() - half - ext, c.overPos() + half + ext), false, pxPerMm, ox, oy));
             double[] ur = us.straightRange(c.underPos(), half + ext, half + ext, Math.toRadians(30));
@@ -149,7 +149,8 @@ public final class SceneRenderer {
             for (double[] xy : overShadow) {
                 canvas.polyline(xy, false);
             }
-            canvas.endMask(shadowColor, blur, d, d, under, total);
+            // Der Schatten fällt nur aufs untere Band, nicht auf die Fortsetzung des oberen Bandes (enge Schleifen)
+            canvas.endMask(shadowColor, blur, d, d, under, overShadow, total);
         }
         if (contour > 0) {
             canvas.stroke(Colors.parse(pal.contour()), total, null, true);
