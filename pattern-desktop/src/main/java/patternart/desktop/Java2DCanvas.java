@@ -14,8 +14,11 @@ import java.awt.geom.Rectangle2D;
 /** Zeichenfläche auf Java2D; dient dem Druckexport und der Vorschau. */
 public final class Java2DCanvas implements Canvas {
 
-    private final Graphics2D g;
+    private final Graphics2D screen;
+    private Graphics2D g;
     private final Rectangle2D area;
+    private java.awt.image.BufferedImage mask;
+    private int maskX, maskY;
     private final Line2D.Double line = new Line2D.Double();
     private final Ellipse2D.Double ellipse = new Ellipse2D.Double();
 
@@ -23,8 +26,13 @@ public final class Java2DCanvas implements Canvas {
      * @param area Fläche, die {@link #clear(int)} füllt
      */
     public Java2DCanvas(Graphics2D g, Rectangle2D area) {
+        this.screen = g;
         this.g = g;
         this.area = area;
+        hints(g);
+    }
+
+    private static void hints(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
@@ -39,7 +47,7 @@ public final class Java2DCanvas implements Canvas {
 
     @Override
     public void stroke(int argb, double widthPx, double[] dashPx, boolean sharp) {
-        g.setColor(new Color(argb, true));
+        g.setColor(mask != null ? Color.WHITE : new Color(argb, true));
         float w = (float) widthPx;
         if (sharp) {
             g.setStroke(new BasicStroke(w, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f));
@@ -76,6 +84,63 @@ public final class Java2DCanvas implements Canvas {
         g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f));
         g.draw(p);
         g.setStroke(old);
+    }
+
+    @Override
+    public boolean supportsMask() {
+        return true;
+    }
+
+    @Override
+    public void beginMask() {
+        java.awt.Rectangle r = area.getBounds();
+        maskX = r.x;
+        maskY = r.y;
+        mask = new java.awt.image.BufferedImage(Math.max(1, r.width), Math.max(1, r.height),
+                java.awt.image.BufferedImage.TYPE_BYTE_GRAY);
+        Graphics2D mg = mask.createGraphics();
+        hints(mg);
+        mg.translate(-maskX, -maskY);
+        mg.setStroke(screen.getStroke());
+        g = mg;
+    }
+
+    @Override
+    public void endMask(int argb, double blurPx, double dxPx, double dyPx, java.util.List<double[]> clipLines,
+                        double clipWidthPx) {
+        if (mask == null) {
+            return;
+        }
+        g.dispose();
+        g = screen;
+        java.awt.image.BufferedImage m = mask;
+        mask = null;
+        int w = m.getWidth(), h = m.getHeight();
+        byte[] px = ((java.awt.image.DataBufferByte) m.getRaster().getDataBuffer()).getData();
+        int radius = (int) Math.round(blurPx / 2);
+        if (radius > 0) {
+            Blur.box(px, w, h, radius, 3);
+        }
+        java.awt.image.BufferedImage tinted = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        int[] out = ((java.awt.image.DataBufferInt) tinted.getRaster().getDataBuffer()).getData();
+        int alpha = (argb >>> 24) & 0xff, rgb = argb & 0xffffff;
+        for (int i = 0; i < px.length; i++) {
+            int a = (px[i] & 0xff) * alpha / 255;
+            out[i] = (a << 24) | rgb;
+        }
+        java.awt.Shape oldClip = g.getClip();
+        java.awt.Stroke oldStroke = g.getStroke();
+        if (clipLines != null) {
+            java.awt.geom.Area clip = new java.awt.geom.Area();
+            BasicStroke st = new BasicStroke((float) clipWidthPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f);
+            for (double[] xy : clipLines) {
+                clip.add(new java.awt.geom.Area(st.createStrokedShape(path(xy, false))));
+            }
+            g.clip(clip);
+        }
+        g.drawImage(tinted, (int) Math.round(maskX + dxPx), (int) Math.round(maskY + dyPx), null);
+        g.setClip(oldClip);
+        g.setStroke(oldStroke);
     }
 
     private static Path2D.Double path(double[] xy, boolean closed) {

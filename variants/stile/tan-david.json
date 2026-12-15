@@ -78,11 +78,24 @@
   },
   "band": {
     "widthMm": 1.6,
-    "contourMm": 0.25
+    "contourMm": 0.25,
+    "interlace": false,
+    "shadow": true,
+    "shadowMm": 0.5,
+    "shadowBlurMm": 0.8,
+    "shadowOpacity": 0.3
   },
   "zone": {
     "enabled": false,
     "every": 3,
     "radius": 1.0
+  },
+  "video": {
+    "seconds": 20.0,
+    "holdSeconds": 3.0,
+    "fps": 30,
+    "widthPx": 1920,
+    "heightPx": 1080,
+    "zoom": 1.0
   }
 }

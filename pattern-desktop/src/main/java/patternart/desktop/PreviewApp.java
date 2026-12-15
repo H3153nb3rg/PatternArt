@@ -141,6 +141,12 @@ public class PreviewApp extends PApplet {
                 () -> variant.band.widthMm, x -> variant.band.widthMm = x, () -> variant.mode == RenderMode.MISCHUNG));
         widgets.add(new Slider("Bandkontur", "%.2f mm", () -> 0, () -> 1.5, 0.05,
                 () -> variant.band.contourMm, x -> variant.band.contourMm = x, () -> variant.mode == RenderMode.MISCHUNG));
+        widgets.add(new Button(() -> "Flechtband: " + (variant.band.interlace ? "über/unter" : "aus"),
+                () -> variant.band.interlace = !variant.band.interlace, () -> variant.mode == RenderMode.MISCHUNG));
+        widgets.add(new Slider("Schatten", "%.2f", () -> 0, () -> 0.6, 0.01,
+                () -> variant.band.shadow ? variant.band.shadowOpacity : 0,
+                x -> { variant.band.shadowOpacity = x; variant.band.shadow = x > 0; },
+                () -> variant.mode == RenderMode.MISCHUNG && variant.band.interlace));
         widgets.add(new Button(() -> "Farbzone: " + (variant.zone.enabled ? "an, jede " + variant.zone.every + ". Rosette" : "aus"),
                 this::nextZone, this::filled));
         widgets.add(new Slider("Zonenradius", "%.1f Rapporte", () -> 0.5, () -> 3, 0.1,
@@ -389,6 +395,7 @@ public class PreviewApp extends PApplet {
             case 'f' -> nextMode();
             case 'l' -> nextPalette();
             case 'z' -> nextZone();
+            case 'i' -> variant.band.interlace = !variant.band.interlace;
             case 'r' -> random(true);
             case 'R' -> random(false);
             case 'v' -> sheet();
