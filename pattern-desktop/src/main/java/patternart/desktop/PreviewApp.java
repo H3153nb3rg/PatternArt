@@ -1,5 +1,8 @@
 package patternart.desktop;
 
+import patternart.core.construct.EightFoldStarConstruction;
+import patternart.core.construct.HankinConstruction;
+import patternart.core.io.Randomizer;
 import patternart.core.io.Variant;
 import patternart.core.io.VariantIO;
 import patternart.core.model.LineRole;
@@ -7,6 +10,8 @@ import patternart.core.model.Scene;
 import patternart.core.render.RoleStyle;
 import patternart.core.render.SceneRenderer;
 import patternart.core.render.Style;
+import patternart.core.tiling.Tiling;
+import patternart.core.tiling.Tilings;
 import processing.awt.PGraphicsJava2D;
 import processing.core.PApplet;
 
@@ -15,19 +20,25 @@ import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 /**
- * Bildschirmvorschau mit Tastatursteuerung. Zeichnet mit demselben Renderer wie der Druckexport,
- * daher sieht der Druck genauso aus wie die Vorschau, nur feiner.
+ * Bildschirmvorschau mit Reglern, Knöpfen und Tastatursteuerung. Zeichnet mit demselben Renderer wie der
+ * Druckexport, daher sieht der Druck genauso aus wie die Vorschau, nur feiner.
  *
- * <p>Start: {@code gradlew run} oder {@code gradlew run --args="variants/achter-stern.json"}</p>
+ * <p>Start: {@code gradlew run} oder {@code gradlew run --args="variants/girih.json"}</p>
  */
 public class PreviewApp extends PApplet {
 
-    private static final float SIDEBAR = 380;
+    private static final float SIDEBAR = 400;
     private static final float MARGIN = 24;
+    private static final float ROW = 30;
     private static final Path OUTPUT = Path.of("output");
 
     private static String startFile;
@@ -35,7 +46,10 @@ public class PreviewApp extends PApplet {
     private Variant variant = new Variant();
     private Scene scene;
     private volatile String status = "Bereit";
-    private volatile boolean exporting;
+    private volatile boolean busy;
+
+    private final List<Widget> widgets = new ArrayList<>();
+    private Slider dragging;
 
     public static void main(String[] args) {
         if (args.length > 0) {
@@ -44,9 +58,19 @@ public class PreviewApp extends PApplet {
         PApplet.main(PreviewApp.class);
     }
 
+    /** Mustertypen in der Reihenfolge des Umschaltknopfs: Achter-Stern, dann alle Kachelungen. */
+    private static final List<String> TYPES = new ArrayList<>();
+
+    static {
+        TYPES.add(EightFoldStarConstruction.ID);
+        for (Tiling t : Tilings.all()) {
+            TYPES.add(t.id());
+        }
+    }
+
     @Override
     public void settings() {
-        size(1280, 960);
+        size(1320, 980);
         smooth(8);
     }
 
@@ -58,7 +82,99 @@ public class PreviewApp extends PApplet {
         if (startFile != null) {
             load(new File(startFile));
         }
+        buildWidgets();
         noLoop();
+    }
+
+    private boolean isHankin() {
+        return HankinConstruction.ID.equals(variant.generator);
+    }
+
+    private Tiling tiling() {
+        return Tilings.byId(variant.tiling);
+    }
+
+    private void buildWidgets() {
+        widgets.add(new Button(() -> "Muster: " + typeLabel(), this::nextType, () -> true));
+        widgets.add(new Button(() -> "Sternform {8/" + variant.starStep + "}",
+                () -> variant.starStep = variant.starStep == 2 ? 3 : 2, () -> !isHankin()));
+        widgets.add(new Slider("Kontaktwinkel", "%.1f°", () -> tiling().minAngle(), () -> tiling().maxAngle(), 0.5,
+                () -> variant.contactAngle, x -> variant.contactAngle = x, this::isHankin));
+        widgets.add(new Slider("Kontaktabstand", "%.2f", () -> 0, () -> 0.4, 0.01,
+                () -> variant.contactOffset, x -> variant.contactOffset = x, this::isHankin));
+        widgets.add(new Slider("Rapporte", "%.1f", () -> 1, () -> 16, 0.5,
+                () -> variant.columns, x -> variant.columns = x, () -> true));
+        widgets.add(new Slider("Musterlinie", "%.1f mm", () -> 0.1, () -> 3, 0.1,
+                () -> variant.style.role(LineRole.PATTERN).widthMm(),
+                x -> variant.style = variant.style.with(LineRole.PATTERN, variant.style.role(LineRole.PATTERN).withWidth(x)),
+                () -> true));
+        widgets.add(new Button(() -> "Stil: " + variant.style.name(), this::nextStyle, () -> true));
+        widgets.add(new Button(() -> "Ebenen: " + layers(), this::nextLayerSet, () -> true));
+        widgets.add(new Button(() -> variant.landscape ? "Format: A2 quer" : "Format: A2 hoch",
+                () -> variant.landscape = !variant.landscape, () -> true));
+        widgets.add(new Button(() -> "Zufall (gleicher Typ)", () -> random(true), () -> true));
+        widgets.add(new Button(() -> "Zufall (alles)", () -> random(false), () -> true));
+        widgets.add(new Button(() -> "Variantenblatt", this::sheet, () -> true));
+        widgets.add(new Button(() -> "Variante speichern", this::save, () -> true));
+        widgets.add(new Button(() -> "Variante öffnen", () -> selectInput("Variante öffnen", "fileSelected"), () -> true));
+        widgets.add(new Button(() -> "Export PNG und TIFF",
+                () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
+    }
+
+    private String typeLabel() {
+        return isHankin() ? tiling().label() : "Achter-Stern (Zirkel)";
+    }
+
+    private void nextType() {
+        String current = isHankin() ? variant.tiling : EightFoldStarConstruction.ID;
+        String next = TYPES.get((TYPES.indexOf(current) + 1) % TYPES.size());
+        if (EightFoldStarConstruction.ID.equals(next)) {
+            variant.generator = EightFoldStarConstruction.ID;
+        } else {
+            variant.generator = HankinConstruction.ID;
+            variant.tiling = next;
+            variant.contactAngle = Tilings.byId(next).defaultAngle();
+        }
+        variant.name = next;
+    }
+
+    private void nextStyle() {
+        List<Style> presets = Style.presets();
+        int i = 0;
+        for (int k = 0; k < presets.size(); k++) {
+            if (presets.get(k).name().equals(variant.style.name())) {
+                i = k;
+            }
+        }
+        Style next = presets.get((i + 1) % presets.size());
+        double w = variant.style.role(LineRole.PATTERN).widthMm();
+        variant.style = next.with(LineRole.PATTERN, next.role(LineRole.PATTERN).withWidth(w));
+    }
+
+    private String layers() {
+        StringBuilder sb = new StringBuilder();
+        String[] names = {"Gitter", "Kreise", "Hilfslinien", "Muster"};
+        for (LineRole r : LineRole.values()) {
+            if (variant.style.role(r).visible()) {
+                sb.append(sb.isEmpty() ? "" : ", ").append(names[r.ordinal()]);
+            }
+        }
+        return sb.isEmpty() ? "keine" : sb.toString();
+    }
+
+    /** Schaltet zwischen "nur Muster" und "alles sichtbar" um. */
+    private void nextLayerSet() {
+        boolean all = variant.style.role(LineRole.GRID).visible();
+        for (LineRole r : LineRole.values()) {
+            boolean v = r == LineRole.PATTERN || !all;
+            variant.style = variant.style.with(r, variant.style.role(r).withVisible(v));
+        }
+    }
+
+    private void random(boolean keepType) {
+        long seed = System.nanoTime() & 0xffffffL;
+        variant = Randomizer.randomize(variant, seed, keepType);
+        status = "Zufallsvariante, Startwert " + seed;
     }
 
     @Override
@@ -68,7 +184,8 @@ public class PreviewApp extends PApplet {
                 scene = variant.scene();
             } catch (RuntimeException e) {
                 status = "Fehler: " + e.getMessage();
-                scene = new Variant().scene();
+                variant = new Variant();
+                scene = variant.scene();
             }
         }
         background(0x33);
@@ -92,69 +209,82 @@ public class PreviewApp extends PApplet {
     }
 
     private void drawSidebar() {
-        float x = width - SIDEBAR + 16;
-        float y = 32;
-        fill(0x22);
+        float x0 = width - SIDEBAR;
+        float x = x0 + 16;
+        float w = SIDEBAR - 32;
         noStroke();
-        rect(width - SIDEBAR, 0, SIDEBAR, height);
+        fill(0x22);
+        rect(x0, 0, SIDEBAR, height);
         fill(0xEE);
         textSize(16);
-        text("PatternArt", x, y);
+        textAlign(LEFT, BASELINE);
+        text("PatternArt", x, 32);
         textSize(13);
-        y += 28;
-        for (String line : info()) {
-            text(line, x, y);
-            y += 19;
+        float y = 48;
+        for (Widget wd : widgets) {
+            if (!wd.visible()) {
+                continue;
+            }
+            y = wd.layout(x, y, w);
+            wd.draw();
         }
-        y += 12;
         fill(0xAA);
-        for (String line : HELP) {
-            text(line, x, y);
-            y += 19;
+        textAlign(LEFT, BASELINE);
+        y += 18;
+        text("Export: " + RasterExporter.pixels(variant.layout().totalWidthMm(), variant.dpi) + " × "
+                + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi", x, y);
+        y += 20;
+        text("Tasten: r Zufall, v Variantenblatt, s speichern, e Export", x, y);
+        fill(busy ? color(240, 190, 80) : color(150, 210, 150));
+        text(status, x, height - 20);
+    }
+
+    @Override
+    public void mousePressed() {
+        if (busy) {
+            return;
         }
-        fill(exporting ? color(240, 190, 80) : color(150, 210, 150));
-        text(status, x, height - 24);
+        for (Widget wd : widgets) {
+            if (wd.visible() && wd.hit(mouseX, mouseY)) {
+                if (wd instanceof Slider s) {
+                    dragging = s;
+                    s.set(mouseX);
+                } else if (wd instanceof Button b) {
+                    b.action.run();
+                }
+                changed();
+                return;
+            }
+        }
     }
 
-    private List<String> info() {
-        Style s = variant.style;
-        return List.of(
-                "Muster: " + variant.generator + "  {8/" + variant.starStep + "}",
-                String.format(Locale.GERMAN, "Rapporte: %.0f   Format: %s %s", variant.columns, variant.format,
-                        variant.landscape ? "quer" : "hoch"),
-                "Stil: " + s.name(),
-                String.format(Locale.GERMAN, "Musterlinie: %.1f mm", s.role(LineRole.PATTERN).widthMm()),
-                "Sichtbar: " + visible(LineRole.GRID, "G") + visible(LineRole.CONSTRUCTION_CIRCLE, "C")
-                        + visible(LineRole.AUXILIARY, "H") + visible(LineRole.PATTERN, "M"),
-                "Export: " + RasterExporter.pixels(variant.layout().totalWidthMm(), variant.dpi) + " × "
-                        + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi");
+    @Override
+    public void mouseDragged() {
+        if (dragging != null) {
+            dragging.set(mouseX);
+            changed();
+        }
     }
 
-    private String visible(LineRole r, String label) {
-        return variant.style.role(r).visible() ? label + " " : "- ";
+    @Override
+    public void mouseReleased() {
+        dragging = null;
     }
 
-    private static final List<String> HELP = List.of(
-            "Tasten",
-            "k        Stern {8/2} oder {8/3}",
-            "+ / -    Rapporte mehr / weniger",
-            "1 - 4    Stil: Konstruktion, Muster, Gold, Türkis",
-            "g c h m  Ebenen: Gitter, Kreise, Hilfs-, Musterlinien",
-            "[ / ]    Musterlinie dünner / dicker",
-            "q        Hoch- oder Querformat",
-            "s        Variante als JSON speichern",
-            "o        Variante öffnen",
-            "p / t    Export PNG / TIFF",
-            "e        Export PNG und TIFF");
+    private void changed() {
+        scene = null;
+        redraw();
+    }
 
     @Override
     public void keyPressed() {
-        if (exporting) {
+        if (busy) {
             return;
         }
         switch (key) {
+            case 'n' -> nextType();
             case 'k' -> variant.starStep = variant.starStep == 2 ? 3 : 2;
-            case '+', '=' -> variant.columns = Math.min(24, variant.columns + 1);
+            case '+', '=' -> variant.columns = Math.min(16, variant.columns + 1);
             case '-' -> variant.columns = Math.max(1, variant.columns - 1);
             case '1' -> setStyle(Style.construction());
             case '2' -> setStyle(Style.pattern());
@@ -164,20 +294,28 @@ public class PreviewApp extends PApplet {
             case 'c' -> toggle(LineRole.CONSTRUCTION_CIRCLE);
             case 'h' -> toggle(LineRole.AUXILIARY);
             case 'm' -> toggle(LineRole.PATTERN);
-            case '[' -> patternWidth(-0.1);
-            case ']' -> patternWidth(0.1);
             case 'q' -> variant.landscape = !variant.landscape;
+            case 'r' -> random(true);
+            case 'R' -> random(false);
+            case 'v' -> sheet();
             case 's' -> save();
             case 'o' -> selectInput("Variante öffnen", "fileSelected");
             case 'p' -> export(RasterExporter.Format.PNG);
             case 't' -> export(RasterExporter.Format.TIFF);
             case 'e' -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF);
             default -> {
-                return;
+                if (keyCode == LEFT || keyCode == RIGHT) {
+                    double step = keyCode == LEFT ? -0.5 : 0.5;
+                    if (isHankin()) {
+                        Tiling t = tiling();
+                        variant.contactAngle = Math.max(t.minAngle(), Math.min(t.maxAngle(), variant.contactAngle + step));
+                    }
+                } else {
+                    return;
+                }
             }
         }
-        scene = null;
-        redraw();
+        changed();
     }
 
     private void setStyle(Style s) {
@@ -187,12 +325,6 @@ public class PreviewApp extends PApplet {
     private void toggle(LineRole r) {
         RoleStyle rs = variant.style.role(r);
         variant.style = variant.style.with(r, rs.withVisible(!rs.visible()));
-    }
-
-    private void patternWidth(double delta) {
-        RoleStyle rs = variant.style.role(LineRole.PATTERN);
-        double w = Math.max(0.1, Math.round((rs.widthMm() + delta) * 10) / 10.0);
-        variant.style = variant.style.with(LineRole.PATTERN, rs.withWidth(w));
     }
 
     private void save() {
@@ -209,8 +341,7 @@ public class PreviewApp extends PApplet {
     public void fileSelected(File file) {
         if (file != null) {
             load(file);
-            scene = null;
-            redraw();
+            changed();
         }
     }
 
@@ -223,25 +354,154 @@ public class PreviewApp extends PApplet {
         }
     }
 
+    private void sheet() {
+        Variant snapshot = variant.copy();
+        background(() -> "Variantenblatt: " + VariantSheet.write(snapshot, OUTPUT, 4, 4).getFileName());
+    }
+
     private void export(RasterExporter.Format... formats) {
         Variant snapshot = variant.copy();
-        exporting = true;
-        status = "Export läuft …";
+        background(() -> "Export fertig: " + RasterExporter.export(snapshot, OUTPUT, formats).get(0).getFileName());
+    }
+
+    private interface Job {
+        String run() throws Exception;
+    }
+
+    private void background(Job job) {
+        busy = true;
+        status = "Läuft …";
         redraw();
         Thread t = new Thread(() -> {
             long t0 = System.currentTimeMillis();
             try {
-                List<Path> files = RasterExporter.export(snapshot, OUTPUT, formats);
-                status = String.format(Locale.GERMAN, "Export fertig (%.0f s): %s",
-                        (System.currentTimeMillis() - t0) / 1000.0, files.get(0).getFileName());
+                status = job.run() + String.format(Locale.GERMAN, " (%.0f s)", (System.currentTimeMillis() - t0) / 1000.0);
             } catch (Throwable e) {
-                status = "Export fehlgeschlagen: " + e.getMessage();
+                status = "Fehlgeschlagen: " + e.getMessage();
             } finally {
-                exporting = false;
+                busy = false;
                 redraw();
             }
         }, "export");
         t.setDaemon(true);
         t.start();
+    }
+
+    // ---- einfache Bedienelemente ----
+
+    private abstract class Widget {
+        float x, y, w, h;
+
+        abstract boolean visible();
+
+        abstract float layout(float x, float y, float w);
+
+        abstract void draw();
+
+        boolean hit(float mx, float my) {
+            return mx >= x && mx <= x + w && my >= y && my <= y + h;
+        }
+    }
+
+    private final class Button extends Widget {
+        final Supplier<String> label;
+        final Runnable action;
+        final BooleanSupplier shown;
+
+        Button(Supplier<String> label, Runnable action, BooleanSupplier shown) {
+            this.label = label;
+            this.action = action;
+            this.shown = shown;
+        }
+
+        @Override
+        boolean visible() {
+            return shown.getAsBoolean();
+        }
+
+        @Override
+        float layout(float x, float y, float w) {
+            this.x = x;
+            this.y = y + 6;
+            this.w = w;
+            this.h = ROW - 4;
+            return y + ROW + 2;
+        }
+
+        @Override
+        void draw() {
+            boolean over = hit(mouseX, mouseY);
+            fill(over ? 0x4A : 0x3A);
+            stroke(0x55);
+            rect(x, y, w, h, 5);
+            noStroke();
+            fill(0xEE);
+            textAlign(LEFT, CENTER);
+            text(label.get(), x + 10, y + h / 2);
+        }
+    }
+
+    private final class Slider extends Widget {
+        final String name;
+        final String format;
+        final DoubleSupplier min;
+        final DoubleSupplier max;
+        final double step;
+        final DoubleSupplier get;
+        final DoubleConsumer put;
+        final BooleanSupplier shown;
+
+        Slider(String name, String format, DoubleSupplier min, DoubleSupplier max, double step,
+               DoubleSupplier get, DoubleConsumer put, BooleanSupplier shown) {
+            this.name = name;
+            this.format = format;
+            this.min = min;
+            this.max = max;
+            this.step = step;
+            this.get = get;
+            this.put = put;
+            this.shown = shown;
+        }
+
+        @Override
+        boolean visible() {
+            return shown.getAsBoolean();
+        }
+
+        @Override
+        float layout(float x, float y, float w) {
+            this.x = x;
+            this.y = y + 22;
+            this.w = w;
+            this.h = 16;
+            return y + 46;
+        }
+
+        @Override
+        void draw() {
+            double lo = min.getAsDouble(), hi = max.getAsDouble(), v = get.getAsDouble();
+            fill(0xCC);
+            textAlign(LEFT, BASELINE);
+            text(name, x, y - 6);
+            textAlign(RIGHT, BASELINE);
+            text(String.format(Locale.GERMAN, format, v), x + w, y - 6);
+            float f = (float) ((v - lo) / (hi - lo));
+            f = Math.max(0, Math.min(1, f));
+            noStroke();
+            fill(0x44);
+            rect(x, y + h / 2 - 3, w, 6, 3);
+            fill(0xC9, 0xA2, 0x4A);
+            rect(x, y + h / 2 - 3, w * f, 6, 3);
+            fill(0xEE);
+            ellipse(x + w * f, y + h / 2, 14, 14);
+        }
+
+        void set(float mx) {
+            double lo = min.getAsDouble(), hi = max.getAsDouble();
+            double f = Math.max(0, Math.min(1, (mx - x) / w));
+            double v = lo + f * (hi - lo);
+            v = Math.round(v / step) * step;
+            put.accept(Math.max(lo, Math.min(hi, Math.round(v * 1000) / 1000.0)));
+        }
     }
 }

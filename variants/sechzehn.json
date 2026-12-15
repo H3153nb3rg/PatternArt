@@ -1,0 +1,48 @@
+{
+  "name": "sechzehn",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "sechzehn",
+  "contactAngle": 72.0,
+  "contactOffset": 0.0,
+  "columns": 3.0,
+  "format": "A2",
+  "landscape": false,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "tuerkis",
+    "background": "#F4EFE3",
+    "roles": {
+      "GRID": {
+        "color": "#B5AC98",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#B5AC98",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#D08A5B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#12707A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  }
+}

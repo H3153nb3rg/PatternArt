@@ -44,13 +44,18 @@ public final class RasterExporter {
     /** Rendert die Szene neu in Zielauflösung; die Bildschirmvorschau wird nie hochskaliert. */
     public static BufferedImage render(Variant v) {
         Scene scene = v.scene();
-        int w = pixels(scene.widthMm(), v.dpi);
-        int h = pixels(scene.heightMm(), v.dpi);
+        return renderScene(scene, v.style, pixels(scene.widthMm(), v.dpi), 0);
+    }
+
+    /** Rendert eine Szene in der Breite {@code widthPx}; die Höhe folgt aus dem Seitenverhältnis. */
+    public static BufferedImage renderScene(Scene scene, patternart.core.render.Style style, int widthPx, double minStrokePx) {
+        int w = widthPx;
+        int h = (int) Math.round(widthPx * scene.heightMm() / scene.widthMm());
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();
         try {
             double pxPerMm = w / scene.widthMm();
-            SceneRenderer.render(scene, v.style, new Java2DCanvas(g, new Rectangle2D.Double(0, 0, w, h)), pxPerMm, 0, 0, 0);
+            SceneRenderer.render(scene, style, new Java2DCanvas(g, new Rectangle2D.Double(0, 0, w, h)), pxPerMm, 0, 0, minStrokePx);
         } finally {
             g.dispose();
         }
