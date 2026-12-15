@@ -1,0 +1,105 @@
+{
+  "name": "stil-yazd-schleifen",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "zehneck-sechseck",
+  "contactAngle": 54.0,
+  "contactOffset": 0.0,
+  "twist": 0.0,
+  "rosette": 0.0,
+  "swirl": 0.25,
+  "loop": 0.4,
+  "circle": 0.0,
+  "circleOnly": false,
+  "columns": 2.5,
+  "format": "A2",
+  "landscape": true,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "iznik",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "iznik",
+      "ground": "#1E3D8F",
+      "band": "#F7F4EC",
+      "contour": "#1C2E6B",
+      "fields": [
+        "#1E3D8F",
+        "#2AA3B5",
+        "#C0392B",
+        "#2E7D4F",
+        "#F7F4EC",
+        "#5B8BD0"
+      ],
+      "zone": [
+        "#3A5DB8",
+        "#4FC3D2",
+        "#DC5A45",
+        "#4AA06C",
+        "#FFFFFF",
+        "#86AEE6"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 2.5,
+    "contourMm": 0.35,
+    "interlace": true,
+    "shadow": true,
+    "shadowMm": 0.5,
+    "shadowBlurMm": 0.8,
+    "shadowOpacity": 0.3
+  },
+  "zone": {
+    "enabled": false,
+    "every": 3,
+    "radius": 1.0
+  },
+  "video": {
+    "seconds": 20.0,
+    "holdSeconds": 3.0,
+    "fps": 30,
+    "widthPx": 1920,
+    "heightPx": 1080,
+    "zoom": 1.0
+  }
+}

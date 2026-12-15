@@ -44,6 +44,9 @@ Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Ko
 
 - **Drehung:** Die beiden Strahlen einer Kante bekommen Kontaktwinkel + Drehung und Kontaktwinkel − Drehung. Die Sterne werden dadurch windradartig gedreht (Mashhad twist).
 - **Rosette:** In regelmäßigen Feldern ab dem Achteck entsteht eine Rosette nach A. J. Lee: ein Kranz sechseckiger Blätter um einen Innenstern. Der Wert ist die Länge der Blattseite im Verhältnis zum Strahl; 0 schaltet die Rosette aus. Rosetten brauchen kleinere Kontaktwinkel (beim Zehneck unter 72°), sonst bleibt der Stern.
+- **Schwung:** Die Musterlinien werden zu Kurven. Jede Linie verlässt die Kante um bis zu 45° gedreht und läuft in ihrer alten Richtung in die Spitze; über die Kante hinweg ergibt das eine S-Kurve ohne Knick. Negative Werte schwingen in die andere Richtung.
+- **Schleifen:** An den Sternspitzen laufen die beiden Linien über die Spitze hinaus und sind durch einen Bogen verbunden, die Spitze wird zur Schleife mit rundem Kopf. Die Schleife bleibt im Feld, bei engen Feldern wird sie kleiner. Mit Flechtband legt sich die Linie in der Spitze über oder unter sich selbst.
+- **Kreise:** Um jede Feldmitte ein Kreis, Radius im Verhältnis zum Umkreis des Feldes. Über 1 überlappen sich die Kreise benachbarter Felder; mit Flechtband werden sie verflochten. Der Knopf darunter schaltet zwischen „mit Sternlinien“ und „nur Kreise“.
 
 ## Stilvorlagen
 
@@ -63,6 +66,10 @@ Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakt
 | Dekagonales Raster, Yazd | 10er-Rosetten nach Lee |
 | Mausoleum Moulay Ismail | 24er-Rosetten nach Lee mit 12er-Sternen, Zellij-Farben |
 | Maurische 16er-Rosette | 16er-Rosetten nach Lee mit 8er-Sternen, Zellij-Farben |
+| Extended Yazd mit Schwüngen und Schleifen | Zehnecke und Sechsecke, 54°, Schwung 0,25, Schleifen 0,4, Flechtband |
+| Umayyaden-Moschee | Sechsersterne mit überlappenden Kreisen, geflochten, Gold auf Lapis |
+| Große Moschee von Kairouan | nur Kreise auf dem Quadratraster, geflochten, Sandstein |
+| Chellah (Sebka-Netz) | Rautennetz aus geschwungenen Linien; Annäherung, echte Vielpassbögen gibt es noch nicht |
 
 In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Dateien liegen sie unter `variants\stile\`. Das Stilblatt mit allen Vorlagen:
 
@@ -70,7 +77,7 @@ In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Datei
 gradlew.bat stilblatt
 ```
 
-schreibt `output\stilblatt.png` und erzeugt die JSON-Dateien neu. Extended Yazd mit Wirbeln und Schlaufen braucht gekrümmte Linien und kommt in Phase 6.
+schreibt `output\stilblatt.png` und erzeugt die JSON-Dateien neu.
 
 ## Darstellung
 
@@ -90,7 +97,7 @@ Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen 
 
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
 
 | Taste | Wirkung |
 | --- | --- |

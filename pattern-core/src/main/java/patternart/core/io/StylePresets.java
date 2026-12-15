@@ -172,6 +172,56 @@ public final class StylePresets {
                             v.mode = RenderMode.MISCHUNG;
                             v.fill.paletteName = "zellij";
                             v.band.widthMm = 2.5;
+                        }),
+                new Preset("yazd-schleifen", "Extended Yazd mit Schwüngen und Schleifen",
+                        "10er-Muster auf Zehnecken und langen Sechsecken, geschwungene Flechtbänder mit Schleifen an den Spitzen",
+                        v -> {
+                            v.tiling = "zehneck-sechseck";
+                            v.contactAngle = 54;
+                            v.swirl = 0.25;
+                            v.loop = 0.4;
+                            v.columns = 2.5;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "iznik";
+                            v.band.widthMm = 2.5;
+                            v.band.interlace = true;
+                        }),
+                new Preset("umayyad", "Umayyaden-Moschee, Damaskus",
+                        "Sechsersterne mit überlappenden Kreisen, geflochten, Gold auf Lapis",
+                        v -> {
+                            v.tiling = "sechseck";
+                            v.contactAngle = 60;
+                            v.circle = 0.8;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "gold-lapis";
+                            v.band.widthMm = 2.5;
+                            v.band.interlace = true;
+                        }),
+                new Preset("kairouan", "Große Moschee von Kairouan",
+                        "überlappende Kreise auf dem Quadratraster, geflochten",
+                        v -> {
+                            v.tiling = "quadrat";
+                            v.contactAngle = 45;
+                            v.circle = 1.38;
+                            v.circleOnly = true;
+                            v.columns = 5;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "sandstein";
+                            v.band.widthMm = 2.5;
+                            v.band.interlace = true;
+                        }),
+                new Preset("chellah-sebka", "Chellah, Rabat (Sebka-Netz)",
+                        "Rautennetz aus geschwungenen Linien, angenähert an die Sebka; echte Vielpassbögen folgen nicht",
+                        v -> {
+                            v.tiling = "quadrat";
+                            v.contactAngle = 45;
+                            v.swirl = 0.5;
+                            v.columns = 6;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "sandstein";
+                            v.band.widthMm = 2.5;
+                            v.band.interlace = true;
                         }));
     }
 

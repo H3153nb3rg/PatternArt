@@ -57,16 +57,32 @@ public final class HankinConstruction implements PatternGenerator {
                 circles.add(new Primitive.Ring(new Circle(f.centroid(), f.apothem()), LineRole.CONSTRUCTION_CIRCLE));
             }
             List<Segment> lines = null;
+            boolean paired = false;
             if (v.rosette > 0 && f.isRegular(1e-6) && f.size() >= ROSETTE_MIN_SIDES) {
                 lines = rosetteLines(f, thetaF, thetaB, v.contactOffset, v.rosette);
             }
             if (lines == null) {
                 lines = starLines(f, thetaF, thetaB, v.contactOffset);
+                paired = true;
             }
-            for (Segment s : lines) {
-                pattern.add(new Primitive.Line(s, LineRole.PATTERN));
-                Vec2 ext = s.a().add(s.direction().mul(1.5));
-                rays.add(new Primitive.Line(new Segment(s.a(), ext), LineRole.AUXILIARY));
+            if (!v.circleOnly) {
+                for (Segment s : lines) {
+                    Vec2 ext = s.a().add(s.direction().mul(1.5));
+                    rays.add(new Primitive.Line(new Segment(s.a(), ext), LineRole.AUXILIARY));
+                }
+                for (Segment s : Curves.shape(f, lines, paired, v.swirl, v.loop)) {
+                    pattern.add(new Primitive.Line(s, LineRole.PATTERN));
+                }
+            }
+            if (v.circle > 0) {
+                double r = 0;
+                for (Vec2 corner : f.vertices()) {
+                    r = Math.max(r, corner.distance(f.centroid()));
+                }
+                circles.add(new Primitive.Ring(new Circle(f.centroid(), r * v.circle), LineRole.CONSTRUCTION_CIRCLE));
+                for (Segment s : Curves.circle(f.centroid(), r * v.circle)) {
+                    pattern.add(new Primitive.Line(s, LineRole.PATTERN));
+                }
             }
         }
         List<ConstructionStep> steps = List.of(

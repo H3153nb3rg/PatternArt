@@ -107,7 +107,7 @@ public final class Java2DCanvas implements Canvas {
 
     @Override
     public void endMask(int argb, double blurPx, double dxPx, double dyPx, java.util.List<double[]> clipLines,
-                        double clipWidthPx) {
+                        java.util.List<double[]> eraseLines, double clipWidthPx) {
         if (mask == null) {
             return;
         }
@@ -121,26 +121,39 @@ public final class Java2DCanvas implements Canvas {
         if (radius > 0) {
             Blur.box(px, w, h, radius, 3);
         }
+        int ox = (int) Math.round(maskX + dxPx), oy = (int) Math.round(maskY + dyPx);
+        byte[] clip = null;
+        if (clipLines != null) {
+            // Clip als zweite Maske statt als Area-Vereinigung: bei vielen Kreuzungen viel schneller
+            java.awt.image.BufferedImage cm = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_BYTE_GRAY);
+            Graphics2D cg = cm.createGraphics();
+            hints(cg);
+            cg.translate(-ox, -oy);
+            cg.setColor(Color.WHITE);
+            cg.setStroke(new BasicStroke((float) clipWidthPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f));
+            for (double[] xy : clipLines) {
+                cg.draw(path(xy, false));
+            }
+            if (eraseLines != null) {
+                cg.setColor(Color.BLACK);
+                for (double[] xy : eraseLines) {
+                    cg.draw(path(xy, false));
+                }
+            }
+            cg.dispose();
+            clip = ((java.awt.image.DataBufferByte) cm.getRaster().getDataBuffer()).getData();
+        }
         java.awt.image.BufferedImage tinted = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
         int[] out = ((java.awt.image.DataBufferInt) tinted.getRaster().getDataBuffer()).getData();
         int alpha = (argb >>> 24) & 0xff, rgb = argb & 0xffffff;
         for (int i = 0; i < px.length; i++) {
             int a = (px[i] & 0xff) * alpha / 255;
+            if (clip != null) {
+                a = a * (clip[i] & 0xff) / 255;
+            }
             out[i] = (a << 24) | rgb;
         }
-        java.awt.Shape oldClip = g.getClip();
-        java.awt.Stroke oldStroke = g.getStroke();
-        if (clipLines != null) {
-            java.awt.geom.Area clip = new java.awt.geom.Area();
-            BasicStroke st = new BasicStroke((float) clipWidthPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f);
-            for (double[] xy : clipLines) {
-                clip.add(new java.awt.geom.Area(st.createStrokedShape(path(xy, false))));
-            }
-            g.clip(clip);
-        }
-        g.drawImage(tinted, (int) Math.round(maskX + dxPx), (int) Math.round(maskY + dyPx), null);
-        g.setClip(oldClip);
-        g.setStroke(oldStroke);
+        g.drawImage(tinted, ox, oy, null);
     }
 
     private static Path2D.Double path(double[] xy, boolean closed) {

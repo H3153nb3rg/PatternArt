@@ -44,9 +44,10 @@ public interface Canvas {
      * @param dxPx         Versatz nach rechts
      * @param dyPx         Versatz nach unten
      * @param clipLines    nur innerhalb dieser Linienzüge (Breite {@code clipWidthPx}) zeichnen; {@code null} = überall
+     * @param eraseLines   innerhalb dieser Linienzüge nicht zeichnen (gleiche Breite); {@code null} = nichts aussparen
      * @param clipWidthPx  Breite der Linienzüge für den Zuschnitt
      */
     default void endMask(int argb, double blurPx, double dxPx, double dyPx, java.util.List<double[]> clipLines,
-                         double clipWidthPx) {
+                         java.util.List<double[]> eraseLines, double clipWidthPx) {
     }
 }

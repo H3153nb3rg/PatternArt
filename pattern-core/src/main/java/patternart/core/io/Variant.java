@@ -49,6 +49,18 @@ public class Variant {
      */
     public double rosette = 0;
 
+    /** Schwung der Musterlinien −1..1: S-Kurven über die Kontaktpunkte (Extended Yazd), 0 = gerade. */
+    public double swirl = 0;
+
+    /** Schleifen an den Sternspitzen 0..1: die Linien laufen über die Spitze hinaus und kehren im Bogen zurück. */
+    public double loop = 0;
+
+    /** Kreise um die Feldmitten, Radius im Verhältnis zum Umkreis des Feldes; 0 = keine (Umayyad, Kairouan). */
+    public double circle = 0;
+
+    /** Nur die Kreise zeichnen, ohne Sternlinien. */
+    public boolean circleOnly = false;
+
     /** Rapporte über die Breite des Endformats. */
     public double columns = 4;
 
