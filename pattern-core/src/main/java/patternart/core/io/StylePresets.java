@@ -127,8 +127,8 @@ public final class StylePresets {
                             v.columns = 3;
                             v.mode = RenderMode.MISCHUNG;
                             v.fill.paletteName = "isfahan";
-                            v.band.widthMm = 5;
-                            v.band.contourMm = 0.5;
+                            v.band.widthMm = 3;
+                            v.band.contourMm = 0.4;
                             v.band.interlace = true;
                         }),
                 new Preset("tony-lee", "Grid pattern (Tony Lee)",

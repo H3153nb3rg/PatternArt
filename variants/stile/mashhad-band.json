@@ -81,8 +81,8 @@
     }
   },
   "band": {
-    "widthMm": 5.0,
-    "contourMm": 0.5,
+    "widthMm": 3.0,
+    "contourMm": 0.4,
     "interlace": true,
     "shadow": true,
     "shadowMm": 0.5,

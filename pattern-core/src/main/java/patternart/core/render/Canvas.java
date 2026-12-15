@@ -50,4 +50,25 @@ public interface Canvas {
     default void endMask(int argb, double blurPx, double dxPx, double dyPx, java.util.List<double[]> clipLines,
                          java.util.List<double[]> eraseLines, double clipWidthPx) {
     }
+
+    /**
+     * Zeichnet bis {@link #popClip} nur innerhalb des Linienzugs mit der Breite {@code widthPx}.
+     *
+     * @return false, wenn die Zeichenfläche keinen Zuschnitt kann (dann wird ohne gezeichnet)
+     */
+    default boolean pushClip(double[] xy, double widthPx) {
+        return false;
+    }
+
+    default void popClip() {
+    }
+
+    /**
+     * Nur die beiden Randstreifen eines Bandes: Linienzug mit Breite {@code outerPx} ohne den inneren Streifen mit
+     * Breite {@code innerPx}, in der Farbe {@code argb}, eckige Enden.
+     */
+    default void rails(double[] xy, double outerPx, double innerPx, int argb) {
+        stroke(argb, outerPx, null, true);
+        polyline(xy, false);
+    }
 }
