@@ -3,6 +3,7 @@ package patternart.core.plot;
 import patternart.core.fill.Interlace;
 import patternart.core.geom.Polylines.Polyline;
 import patternart.core.geom.Segment;
+import patternart.core.geom.SpatialGrid;
 import patternart.core.geom.Vec2;
 
 import java.util.ArrayList;
@@ -70,6 +71,59 @@ public final class BandOutline {
             double own = (piece.posA() + piece.posB()) / 2;
             if (!hidden(m, piece.strand(), own, piece.cap(), centers, byPair, strands, cum, h, interlace)) {
                 out.add(new Segment(piece.a(), piece.b()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Die Teile der Strecken, die außerhalb aller Bänder liegen, etwa Mauerfugen, die unter den Bändern verschwinden.
+     */
+    public static List<Segment> outside(List<Segment> segs, List<Polyline> lines, double widthMm) {
+        List<Polyline> strands = new ArrayList<>();
+        for (Polyline p : lines) {
+            if (p.points().size() >= 2) {
+                strands.add(p);
+            }
+        }
+        double h = widthMm / 2;
+        if (strands.isEmpty() || h <= 0) {
+            return segs;
+        }
+        double[][] cum = new double[strands.size()][];
+        List<Edge> edges = new ArrayList<>();
+        for (int s = 0; s < strands.size(); s++) {
+            cum[s] = cumulative(strands.get(s));
+            offset(strands.get(s), s, cum[s], h, edges);
+            offset(strands.get(s), s, cum[s], -h, edges);
+            if (!strands.get(s).closed()) {
+                caps(strands.get(s), s, cum[s], h, edges);
+            }
+        }
+        SpatialGrid grid = new SpatialGrid(Math.max(4 * h, 1));
+        for (int i = 0; i < edges.size(); i++) {
+            grid.add(i, edges.get(i).a(), edges.get(i).b());
+        }
+        Centerlines centers = new Centerlines(strands, cum, h);
+        List<Segment> out = new ArrayList<>();
+        for (Segment sg : segs) {
+            List<Double> ts = new ArrayList<>(List.of(0.0, 1.0));
+            for (int j : grid.near(sg.a(), sg.b())) {
+                double[] t = Geom.intersect(sg.a(), sg.b(), edges.get(j).a(), edges.get(j).b());
+                if (t != null) {
+                    ts.add(t[0]);
+                }
+            }
+            ts.sort(Double::compare);
+            for (int k = 0; k + 1 < ts.size(); k++) {
+                double t0 = ts.get(k), t1 = ts.get(k + 1);
+                if (t1 - t0 < 1e-9) {
+                    continue;
+                }
+                Vec2 a = sg.a().lerp(sg.b(), t0), b = sg.a().lerp(sg.b(), t1);
+                if (centers.covering(a.lerp(b, 0.5), h).isEmpty()) {
+                    out.add(new Segment(a, b));
+                }
             }
         }
         return out;
@@ -222,7 +276,7 @@ public final class BandOutline {
 
     /** Teilt alle Randstücke an ihren gegenseitigen Schnittpunkten. */
     private static List<Edge> split(List<Edge> edges, double h) {
-        Grid grid = new Grid(Math.max(4 * h, 1));
+        SpatialGrid grid = new SpatialGrid(Math.max(4 * h, 1));
         for (int i = 0; i < edges.size(); i++) {
             grid.add(i, edges.get(i).a(), edges.get(i).b());
         }
@@ -272,12 +326,12 @@ public final class BandOutline {
         final List<int[]> segs = new ArrayList<>();
         final List<Polyline> strands;
         final double[][] cum;
-        final Grid grid;
+        final SpatialGrid grid;
 
         Centerlines(List<Polyline> strands, double[][] cum, double h) {
             this.strands = strands;
             this.cum = cum;
-            this.grid = new Grid(Math.max(4 * h, 1));
+            this.grid = new SpatialGrid(Math.max(4 * h, 1));
             for (int s = 0; s < strands.size(); s++) {
                 Polyline p = strands.get(s);
                 int n = p.closed() ? p.points().size() : p.points().size() - 1;

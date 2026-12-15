@@ -1,0 +1,124 @@
+{
+  "name": "stil-mustansiriya",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "zwoelfeck",
+  "contactAngle": 70.0,
+  "contactOffset": 0.0,
+  "twist": 0.0,
+  "rosette": 0.0,
+  "swirl": 0.0,
+  "loop": 0.0,
+  "circle": 0.0,
+  "circleOnly": false,
+  "columns": 3.0,
+  "format": "A2",
+  "landscape": true,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "ziegel",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "ziegel",
+      "ground": "#B8714A",
+      "band": "#E2AE7C",
+      "contour": "#6B3A22",
+      "fields": [
+        "#B8714A",
+        "#A8623F",
+        "#C17C51",
+        "#B06A45"
+      ],
+      "zone": [
+        "#C98A5E",
+        "#B9744C",
+        "#D08F62",
+        "#C17C51"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 5.0,
+    "contourMm": 0.3,
+    "interlace": true,
+    "shadow": true,
+    "shadowMm": 0.5,
+    "shadowBlurMm": 0.8,
+    "shadowOpacity": 0.3
+  },
+  "zone": {
+    "enabled": false,
+    "every": 3,
+    "radius": 1.0
+  },
+  "video": {
+    "seconds": 20.0,
+    "holdSeconds": 3.0,
+    "fps": 30,
+    "widthPx": 1920,
+    "heightPx": 1080,
+    "zoom": 1.0
+  },
+  "composition": {
+    "central": false,
+    "shape": "kreis",
+    "radius": 0.8,
+    "corner": 0.45,
+    "frameMm": 15.0,
+    "innerFrameMm": 6.0,
+    "background": false
+  },
+  "brick": {
+    "kind": "ziegel",
+    "bond": "laeufer",
+    "lengthMm": 20.0,
+    "heightMm": 5.0,
+    "jointMm": 1.2,
+    "variation": 0.08,
+    "brickColor": "#B8714A",
+    "jointColor": "#DCCFB4",
+    "stoneLight": "#E8DFCA",
+    "stoneDark": "#2F2B28",
+    "ablaqCourses": 2,
+    "bandJoints": true
+  }
+}

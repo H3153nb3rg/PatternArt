@@ -110,5 +110,19 @@
     "frameMm": 15.0,
     "innerFrameMm": 6.0,
     "background": false
+  },
+  "brick": {
+    "kind": "aus",
+    "bond": "laeufer",
+    "lengthMm": 24.0,
+    "heightMm": 6.0,
+    "jointMm": 1.2,
+    "variation": 0.08,
+    "brickColor": "#B8714A",
+    "jointColor": "#DCCFB4",
+    "stoneLight": "#E8DFCA",
+    "stoneDark": "#2F2B28",
+    "ablaqCourses": 2,
+    "bandJoints": true
   }
 }

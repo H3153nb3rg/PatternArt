@@ -8,7 +8,9 @@ import patternart.core.geom.Vec2;
 import patternart.core.model.LineRole;
 import patternart.core.model.Primitive;
 import patternart.core.model.Scene;
+import patternart.core.fill.BrickSettings;
 import patternart.core.render.Appearance;
+import patternart.core.render.Bricks;
 import patternart.core.render.RoleStyle;
 
 import java.io.IOException;
@@ -55,10 +57,15 @@ public final class SvgPlot {
         List<Layer> layers = new ArrayList<>();
         Vec2 cur = Vec2.ZERO;
         double draw = 0, travel = 0;
-        LineRole[] roles = {LineRole.GRID, LineRole.CONSTRUCTION_CIRCLE, LineRole.AUXILIARY, LineRole.PATTERN};
+        LineRole[] roles = {null, LineRole.GRID, LineRole.CONSTRUCTION_CIRCLE, LineRole.AUXILIARY, LineRole.PATTERN};
         int no = 1;
+        boolean bannai = look.bricks() && look.brick().is("bannai");
         for (LineRole role : roles) {
-            List<Segment> segs = segments(scene, look, role);
+            if (role == null && !look.bricks()) {
+                continue;
+            }
+            List<Segment> segs = role == null ? masonry(scene, look)
+                    : role == LineRole.PATTERN && bannai ? List.of() : segments(scene, look, role);
             if (segs.isEmpty()) {
                 continue;
             }
@@ -69,10 +76,57 @@ public final class SvgPlot {
             draw += PlotPaths.drawLength(paths);
             travel += PlotPaths.travelLength(paths, cur);
             cur = PlotPaths.end(paths, cur);
-            String name = role == LineRole.PATTERN && bands(look) ? "Bänder" : role.label();
+            String name = role == null ? (bannai ? "Glasierte Ziegel" : "Mauerwerk")
+                    : role == LineRole.PATTERN && bands(look) ? "Bänder" : role.label();
             layers.add(new Layer(no++ + " " + name, paths));
         }
         return new Plot(scene.widthMm(), scene.heightMm(), layers, draw, travel);
+    }
+
+    /**
+     * Mauerwerk für den Plotter. Banna'i: Umriss jedes glasierten Ziegels, denn das Muster besteht nur aus ihnen.
+     * Sonst die Fugen als einzelne Linien, unter Bändern ausgespart.
+     */
+    private static List<Segment> masonry(Scene scene, Appearance look) {
+        BrickSettings bs = look.brick();
+        List<Segment> out = new ArrayList<>();
+        if (bs.is("bannai")) {
+            Bricks.Colorer colorer = new Bricks.Colorer(scene, look);
+            for (Bricks.Brick b : Bricks.layout(scene.widthMm(), scene.heightMm(), bs)) {
+                if (colorer.glazed(b)) {
+                    Vec2 p0 = new Vec2(b.x0(), b.y0()), p1 = new Vec2(b.x1(), b.y0());
+                    Vec2 p2 = new Vec2(b.x1(), b.y1()), p3 = new Vec2(b.x0(), b.y1());
+                    out.add(new Segment(p0, p1));
+                    out.add(new Segment(p1, p2));
+                    out.add(new Segment(p2, p3));
+                    out.add(new Segment(p3, p0));
+                }
+            }
+            return out;
+        }
+        double w = scene.widthMm(), h = scene.heightMm();
+        double l = Math.max(1, bs.lengthMm), lh = Math.max(0.5, bs.heightMm);
+        int rows = (int) Math.ceil(h / lh);
+        for (int r = 0; r < rows; r++) {
+            double y0 = r * lh, y1 = Math.min(h, (r + 1) * lh);
+            if (r > 0) {
+                out.add(new Segment(new Vec2(0, y0), new Vec2(w, y0)));
+            }
+            double off = Bricks.offset(bs, r) % l;
+            for (double x = off > 1e-9 ? off : l; x < w - 1e-9; x += l) {
+                out.add(new Segment(new Vec2(x, y0), new Vec2(x, y1)));
+            }
+        }
+        if (bands(look)) {
+            List<Segment> center = new ArrayList<>();
+            for (Primitive p : scene.primitives()) {
+                if (p.role() == LineRole.PATTERN && p instanceof Primitive.Line ln) {
+                    center.add(ln.segment());
+                }
+            }
+            out = BandOutline.outside(out, Polylines.chain(center, 1e-4), look.band().widthMm);
+        }
+        return out;
     }
 
     private static boolean bands(Appearance look) {

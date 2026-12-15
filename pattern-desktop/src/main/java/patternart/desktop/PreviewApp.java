@@ -157,7 +157,8 @@ public class PreviewApp extends PApplet {
                 () -> variant.fill.hue, x -> { variant.fill.hue = x; variant.fill.resolve(); },
                 () -> filled() && harmonic()));
         widgets.add(new Slider("Bandbreite", "%.1f mm", () -> 0.5, () -> 10, 0.1,
-                () -> variant.band.widthMm, x -> variant.band.widthMm = x, () -> variant.mode == RenderMode.MISCHUNG));
+                () -> variant.band.widthMm, x -> variant.band.widthMm = x,
+                () -> variant.mode == RenderMode.MISCHUNG || variant.brick.is("bannai")));
         widgets.add(new Slider("Bandkontur", "%.2f mm", () -> 0, () -> 1.5, 0.05,
                 () -> variant.band.contourMm, x -> variant.band.contourMm = x, () -> variant.mode == RenderMode.MISCHUNG));
         widgets.add(new Button(() -> "Flechtband: " + (variant.band.interlace ? "über/unter" : "aus"),
@@ -170,6 +171,15 @@ public class PreviewApp extends PApplet {
                 this::nextZone, this::filled));
         widgets.add(new Slider("Zonenradius", "%.1f Rapporte", () -> 0.5, () -> 3, 0.1,
                 () -> variant.zone.radius, x -> variant.zone.radius = x, () -> filled() && variant.zone.enabled));
+        widgets.add(new Button(() -> "Ziegel: " + brickLabel(variant.brick.kind), this::nextBrick, () -> true));
+        widgets.add(new Button(() -> "Verband: " + bondLabel(variant.brick.bond), this::nextBond,
+                () -> variant.brick.active()));
+        widgets.add(new Slider("Ziegellänge", "%.1f mm", () -> 3, () -> 60, 0.5,
+                () -> variant.brick.lengthMm, x -> variant.brick.lengthMm = x, () -> variant.brick.active()));
+        widgets.add(new Slider("Lagenhöhe", "%.1f mm", () -> 2, () -> 20, 0.5,
+                () -> variant.brick.heightMm, x -> variant.brick.heightMm = x, () -> variant.brick.active()));
+        widgets.add(new Slider("Fuge", "%.1f mm", () -> 0, () -> 3, 0.1,
+                () -> variant.brick.jointMm, x -> variant.brick.jointMm = x, () -> variant.brick.active()));
         widgets.add(new Button(() -> "Stil: " + variant.style.name(), this::nextStyle, () -> variant.mode == RenderMode.LINIEN));
         widgets.add(new Button(() -> "Ebenen: " + layers(), this::nextLayerSet, () -> true));
         widgets.add(new Button(() -> variant.landscape ? "Format: A2 quer" : "Format: A2 hoch",
@@ -188,6 +198,41 @@ public class PreviewApp extends PApplet {
         widgets.add(new Button(() -> "Export PNG und TIFF",
                 () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
         widgets.add(new Button(() -> "Export SVG (Plotter)", this::exportSvg, () -> true));
+    }
+
+    private static String brickLabel(String kind) {
+        return switch (kind == null ? "aus" : kind) {
+            case "ziegel" -> "Mauerverband";
+            case "bannai" -> "Banna'i";
+            case "ablaq" -> "Ablaq";
+            default -> "aus";
+        };
+    }
+
+    private static String bondLabel(String bond) {
+        return switch (bond == null ? "laeufer" : bond) {
+            case "drittel" -> "Drittelversatz";
+            case "stapel" -> "Stapel (Fugen übereinander)";
+            default -> "Läufer (halber Versatz)";
+        };
+    }
+
+    /** Ziegel: aus, Mauerverband, Banna'i, Ablaq. */
+    private void nextBrick() {
+        variant.brick.kind = next(patternart.core.fill.BrickSettings.KINDS, variant.brick.kind);
+    }
+
+    private void nextBond() {
+        variant.brick.bond = next(patternart.core.fill.BrickSettings.BONDS, variant.brick.bond);
+    }
+
+    private static String next(String[] values, String current) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(current)) {
+                return values[(i + 1) % values.length];
+            }
+        }
+        return values[0];
     }
 
     /** Medaillon: Kreis, Vieleck, Kreis mit Fond, Vieleck mit Fond. */

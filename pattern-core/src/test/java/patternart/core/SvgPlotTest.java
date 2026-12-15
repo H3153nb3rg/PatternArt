@@ -107,7 +107,7 @@ class SvgPlotTest {
             var scene = v.scene();
             SvgPlot.Plot plot = SvgPlot.build(scene, v.appearance());
             assertFalse(plot.layers().isEmpty(), p.id());
-            boolean bands = v.mode == RenderMode.MISCHUNG;
+            boolean bands = v.mode == RenderMode.MISCHUNG && !v.brick.is("bannai");
             assertEquals(bands, plot.layers().stream().anyMatch(l -> l.name().endsWith("Bänder")), p.id());
             for (SvgPlot.Layer l : plot.layers()) {
                 for (Polyline pl : l.paths()) {

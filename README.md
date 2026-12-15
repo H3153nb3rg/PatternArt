@@ -71,6 +71,11 @@ Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakt
 | Große Moschee von Kairouan | nur Kreise auf dem Quadratraster, geflochten, Sandstein |
 | Mamlukischer Koran, Frontispiz | Zentralkomposition: 16er-Rosette im Medaillon, Viertelrosetten in den Ecken, Bänder im Grund, Gold auf Lapis |
 | Chellah (Sebka-Netz) | Rautennetz aus geschwungenen Linien; Annäherung, echte Vielpassbögen gibt es noch nicht |
+| Osttürme von Kharraqan | Ziegelrelief: Achtersterne aus hellen geschnittenen Ziegeln auf Läuferverband |
+| Mustansiriya, Bagdad | geschnittener Ziegel: 12er-Sterne als Flechtband aus Ziegelstücken |
+| Freitagsmoschee Herat (Banna'i) | Muster ganz aus quadratischen Ziegelköpfen, Bänder türkis, Sterne kobalt |
+| Grab der Bibi Jawindi | blau-weiß glasierte Ziegel in den Sternfeldern, Läuferverband |
+| Darwish-Pascha-Moschee (Ablaq) | Steinlagen in Ocker und Schwarz, darüber ein weißes Flechtband |
 
 In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Dateien liegen sie unter `variants\stile\`. Das Stilblatt mit allen Vorlagen:
 
@@ -96,6 +101,23 @@ Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen 
 
 **Farbzone:** Felder um jede 2., 3. oder 4. Rosette bekommen die Zonenfarben der Palette, mit weichem Übergang nach außen.
 
+## Ziegeldarstellung
+
+Der Knopf **Ziegel** setzt die Grafik als Mauerwerk. Er funktioniert mit jeder Darstellung und jeder Vorlage.
+
+| Ziegel | Wirkung |
+| --- | --- |
+| Mauerverband | Ziegel mit Fugen als Grund. Felder werden zu glasierten Ziegeln in ihrer Feldfarbe (bei „Fläche“), Bänder liegen als geschnittene Ziegel mit Querfugen darüber, Linien bleiben Linien. |
+| Banna'i | Das Muster wird ganz aus Ziegeln gesetzt: jeder Ziegel bekommt die Farbe der Stelle, an der seine Mitte liegt. Musterlinien werden in Bandbreite zu Reihen glasierter Ziegel; der Regler **Bandbreite** gilt hier in jeder Darstellung. Mit kleinen, quadratischen Ziegeln im Stapelverband am typischsten. |
+| Ablaq | Steinlagen in zwei wechselnden Farben als Grund, darüber Bänder oder Linien. Felder bleiben ungefärbt. |
+
+- **Verband:** Läufer (halber Versatz), Drittelversatz oder Stapel (Fugen übereinander)
+- **Ziegellänge**, **Lagenhöhe** und **Fuge** in mm, gemessen auf dem Blatt
+- In der JSON unter `brick`: `kind` (`aus`, `ziegel`, `bannai`, `ablaq`), `bond`, `lengthMm`, `heightMm`, `jointMm`, `variation` (Farbschwankung von Ziegel zu Ziegel), `brickColor`, `jointColor`, `stoneLight`, `stoneDark`, `ablaqCourses` (Lagen je Farbe), `bandJoints` (Querfugen auf Bändern)
+- Neue Paletten: `ziegel` (gebrannter Ton in Ton, Bänder heller) und `bannai` (Ziegel mit Türkis und Kobalt)
+- **Plotter-SVG:** Mauerverband und Ablaq bekommen eine Ebene „Mauerwerk“ mit allen Fugen, die unter Bändern ausgespart sind; Banna'i eine Ebene „Glasierte Ziegel“ mit dem Umriss jedes glasierten Ziegels statt der Musterlinien
+- Schatten gibt es weiterhin nur beim Flechtband
+
 ## Zentralkomposition
 
 Statt die ganze Seite mit Rapporten zu füllen, setzt **Komposition: Medaillon mit Rahmen** eine große Rosette in die Seitenmitte, wie auf mamlukischen Koran-Frontispizen. Die größte regelmäßige Fläche der Kachelung (etwa das 16-Eck) liegt dann genau in der Mitte; **Rapporte** bestimmt, wie groß sie wird.
@@ -109,7 +131,7 @@ Umrisse und Rahmen werden als Musterlinien gezeichnet, also als Bänder, gefloch
 
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Komposition, Medaillon, Eckmedaillons, Rahmen, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export, Export SVG (Plotter). Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Komposition, Medaillon, Eckmedaillons, Rahmen, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Ziegel, Verband, Ziegellänge, Lagenhöhe, Fuge, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export, Export SVG (Plotter). Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
 
 | Taste | Wirkung |
 | --- | --- |
