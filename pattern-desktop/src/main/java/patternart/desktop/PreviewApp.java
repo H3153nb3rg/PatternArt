@@ -1,6 +1,7 @@
 package patternart.desktop;
 
 import patternart.core.color.Palettes;
+import patternart.core.io.StylePresets;
 import patternart.core.construct.EightFoldStarConstruction;
 import patternart.core.fill.RenderMode;
 import patternart.core.construct.HankinConstruction;
@@ -92,18 +93,37 @@ public class PreviewApp extends PApplet {
         return HankinConstruction.ID.equals(variant.generator);
     }
 
+    private int presetIndex = -1;
+
+    private String presetLabel() {
+        return presetIndex < 0 ? "–" : StylePresets.all().get(presetIndex).label();
+    }
+
+    /** Lädt die nächste Stilvorlage (Startvariante je historischem Stil). */
+    private void nextPreset() {
+        List<StylePresets.Preset> all = StylePresets.all();
+        presetIndex = (presetIndex + 1) % all.size();
+        variant = all.get(presetIndex).load();
+        status = "Stilvorlage: " + all.get(presetIndex).label();
+    }
+
     private Tiling tiling() {
         return Tilings.byId(variant.tiling);
     }
 
     private void buildWidgets() {
+        widgets.add(new Button(() -> "Stilvorlage: " + presetLabel(), this::nextPreset, () -> true));
         widgets.add(new Button(() -> "Muster: " + typeLabel(), this::nextType, () -> true));
         widgets.add(new Button(() -> "Sternform {8/" + variant.starStep + "}",
                 () -> variant.starStep = variant.starStep == 2 ? 3 : 2, () -> !isHankin()));
         widgets.add(new Slider("Kontaktwinkel", "%.1f°", () -> tiling().minAngle(), () -> tiling().maxAngle(), 0.5,
                 () -> variant.contactAngle, x -> variant.contactAngle = x, this::isHankin));
-        widgets.add(new Slider("Kontaktabstand", "%.2f", () -> 0, () -> 0.4, 0.01,
+        widgets.add(new Slider("Kontaktabstand", "%.2f", () -> -0.4, () -> 0.4, 0.01,
                 () -> variant.contactOffset, x -> variant.contactOffset = x, this::isHankin));
+        widgets.add(new Slider("Drehung", "%.1f°", () -> -20, () -> 20, 0.5,
+                () -> variant.twist, x -> variant.twist = x, this::isHankin));
+        widgets.add(new Slider("Rosette", "%.2f", () -> 0, () -> 2, 0.05,
+                () -> variant.rosette, x -> variant.rosette = x, this::isHankin));
         widgets.add(new Slider("Rapporte", "%.1f", () -> 1, () -> 16, 0.5,
                 () -> variant.columns, x -> variant.columns = x, () -> true));
         widgets.add(new Slider("Musterlinie", "%.1f mm", () -> 0.1, () -> 3, 0.1,
@@ -157,7 +177,7 @@ public class PreviewApp extends PApplet {
         }
     }
 
-    private static final List<String> PALETTES = List.of("zellij", "isfahan", "erde", "harmonisch");
+    private static final List<String> PALETTES = List.of("zellij", "isfahan", "erde", "sandstein", "timuriden", "iznik", "gitter", "harmonisch");
 
     private void nextPalette() {
         variant.fill.paletteName = PALETTES.get((PALETTES.indexOf(variant.fill.paletteName) + 1) % PALETTES.size());

@@ -37,6 +37,11 @@ public final class Randomizer {
             double angle = t.minAngle() + r.nextDouble() * (t.maxAngle() - t.minAngle());
             v.contactAngle = Math.round(angle * 2) / 2.0;
             v.contactOffset = r.nextDouble() < 0.6 ? 0 : Math.round((0.05 + r.nextDouble() * 0.25) * 100) / 100.0;
+            if (v.contactOffset > 0 && r.nextBoolean()) {
+                v.contactOffset = -v.contactOffset;
+            }
+            v.twist = r.nextDouble() < 0.75 ? 0 : Math.round((r.nextBoolean() ? 1 : -1) * (3 + r.nextDouble() * 9) * 2) / 2.0;
+            v.rosette = r.nextDouble() < 0.7 ? 0 : Math.round((0.6 + r.nextDouble() * 0.8) * 20) / 20.0;
         }
         v.columns = 3 + r.nextInt(6);
         v.name = (EightFoldStarConstruction.ID.equals(v.generator) ? v.generator : v.tiling) + "-zufall-" + seed;

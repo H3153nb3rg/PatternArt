@@ -1,0 +1,88 @@
+{
+  "name": "stil-mashhad-band",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "sechzehn",
+  "contactAngle": 72.0,
+  "contactOffset": 0.0,
+  "twist": 0.0,
+  "rosette": 0.0,
+  "columns": 3.0,
+  "format": "A2",
+  "landscape": true,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "isfahan",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "isfahan",
+      "ground": "#0F1E3D",
+      "band": "#F4EFE2",
+      "contour": "#0F1E3D",
+      "fields": [
+        "#1B3A7A",
+        "#2C9AA8",
+        "#C99A3C",
+        "#F4EFE2",
+        "#0F1E3D",
+        "#6FB7C6"
+      ],
+      "zone": [
+        "#2B5AB0",
+        "#45C0CC",
+        "#E2B65A",
+        "#FFFFFF",
+        "#1B3A7A",
+        "#9AD6E0"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 5.0,
+    "contourMm": 0.5
+  },
+  "zone": {
+    "enabled": false,
+    "every": 3,
+    "radius": 1.0
+  }
+}

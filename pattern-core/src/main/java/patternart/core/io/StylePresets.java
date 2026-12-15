@@ -1,0 +1,170 @@
+package patternart.core.io;
+
+import patternart.core.construct.HankinConstruction;
+import patternart.core.fill.RenderMode;
+import patternart.core.render.Style;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Startvarianten für historische Stile. Sie sind Ausgangspunkte zum Weiterregeln, keine Nachbildungen
+ * bestimmter Bauwerke: Kachelung, Kontaktwinkel, Rosette, Drehung und Palette treffen den Charakter des Stils.
+ */
+public final class StylePresets {
+
+    private StylePresets() {
+    }
+
+    /**
+     * Eine Stilvorlage.
+     *
+     * @param id    Kennung, auch Dateiname unter {@code variants/stile/}
+     * @param label Anzeigename
+     * @param note  woran sich die Vorlage orientiert
+     */
+    public record Preset(String id, String label, String note, Consumer<Variant> setup) {
+
+        /** Neue, vollständig aufgelöste Variante dieses Stils. */
+        public Variant load() {
+            Variant v = new Variant();
+            v.name = "stil-" + id;
+            v.generator = HankinConstruction.ID;
+            v.contactOffset = 0;
+            v.landscape = true;
+            v.style = Style.pattern();
+            setup.accept(v);
+            v.fill.resolve();
+            return v;
+        }
+    }
+
+    public static List<Preset> all() {
+        return List.of(
+                new Preset("tan-david", "Tan David / Rustem Pasa",
+                        "10er-Muster auf Zehnecken und langen Sechsecken, Doppellinien mit kleinen Rauten an jeder Kreuzung",
+                        v -> {
+                            v.tiling = "zehneck-sechseck";
+                            v.contactAngle = 54;
+                            v.contactOffset = -0.2;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "iznik";
+                            v.band.widthMm = 1.6;
+                            v.band.contourMm = 0.25;
+                        }),
+                new Preset("kukeldash", "Kukeldash-Madrasa, Buchara",
+                        "Girih aus Zehnecken und Fliegen, glasierte Fliesen auf Ziegel",
+                        v -> {
+                            v.tiling = "girih";
+                            v.contactAngle = 72;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "timuriden";
+                            v.band.widthMm = 2.5;
+                        }),
+                new Preset("nodir-devon-begi", "Nodir-Devon-Begi-Madrasa, Buchara",
+                        "10er-Sterne auf Zehnecken und Sechsecken mit hervorgehobenen Rosetten",
+                        v -> {
+                            v.tiling = "zehneck-sechseck";
+                            v.contactAngle = 72;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "timuriden";
+                            v.band.widthMm = 3;
+                            v.zone.enabled = true;
+                            v.zone.every = 2;
+                        }),
+                new Preset("pandschara", "Dekagonale Pandschara",
+                        "Holzgitter: 10er-Girih als Stege, Felder durchbrochen",
+                        v -> {
+                            v.tiling = "girih";
+                            v.contactAngle = 54;
+                            v.columns = 5;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "gitter";
+                            v.band.widthMm = 3.5;
+                            v.band.contourMm = 0.2;
+                        }),
+                new Preset("sikandra", "Sikandra, Akbar-Grab",
+                        "8er-Sterne als weiße Marmorbänder auf rotem Sandstein",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 67.5;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "sandstein";
+                            v.band.widthMm = 4;
+                            v.band.contourMm = 0.3;
+                        }),
+                new Preset("mashhad-twist", "Plus Mashhad twist",
+                        "8er-Sterne und Kreuze mit gedrehten Spitzen (Drehung 10°)",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 67.5;
+                            v.twist = 10;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "isfahan";
+                            v.band.widthMm = 2.5;
+                        }),
+                new Preset("samarkand", "Samarkand",
+                        "12er-Rosetten nach Lee, timuridische Farben",
+                        v -> {
+                            v.tiling = "zwoelfeck";
+                            v.contactAngle = 50;
+                            v.rosette = 1;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "timuriden";
+                            v.band.widthMm = 2;
+                        }),
+                new Preset("mashhad-band", "Banding Mashhad",
+                        "breite Bänder um 16er-Rosetten; Über-unter-Flechtung kommt in Phase 5",
+                        v -> {
+                            v.tiling = "sechzehn";
+                            v.contactAngle = 72;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "isfahan";
+                            v.band.widthMm = 5;
+                            v.band.contourMm = 0.5;
+                        }),
+                new Preset("tony-lee", "Grid pattern (Tony Lee)",
+                        "Muster aus dem Polygonraster, Raster und Hilfslinien sichtbar",
+                        v -> {
+                            v.tiling = "zwoelfeck";
+                            v.contactAngle = 60;
+                            v.columns = 3;
+                            v.mode = RenderMode.LINIEN;
+                            v.style = Style.construction();
+                        }),
+                new Preset("yazd", "Dekagonales Raster, Yazd",
+                        "10er-Rosetten nach Lee auf Zehnecken und Sechsecken",
+                        v -> {
+                            v.tiling = "zehneck-sechseck";
+                            v.contactAngle = 54;
+                            v.rosette = 1;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "isfahan";
+                            v.band.widthMm = 2;
+                        }),
+                new Preset("maurisch-16", "Maurische 16er-Rosette",
+                        "16er-Rosetten nach Lee mit 8er-Sternen, Zellij-Farben",
+                        v -> {
+                            v.tiling = "sechzehn";
+                            v.contactAngle = 60;
+                            v.rosette = 0.9;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "zellij";
+                            v.band.widthMm = 2.5;
+                        }));
+    }
+
+    public static Preset byId(String id) {
+        return all().stream().filter(p -> p.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unbekannte Stilvorlage: " + id));
+    }
+}

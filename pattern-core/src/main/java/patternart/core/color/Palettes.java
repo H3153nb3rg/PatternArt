@@ -30,8 +30,39 @@ public final class Palettes {
                 List.of("#6F72B8", "#9C9BC8", "#3E3A8C", "#C9C6E4", "#8C8AC0", "#E4E2F2"));
     }
 
+    /** Mogulische Steinintarsie wie in Sikandra: roter Sandstein, weißer Marmor, schwarzer und gelber Stein. */
+    public static Palette sandstone() {
+        return new Palette("sandstein", "#8E3B25", "#F3EEE6", "#4E2016",
+                List.of("#9C4127", "#B5583A", "#7E3220", "#1E1B1A", "#C9A27A", "#A84B2E"),
+                List.of("#D8B25A", "#E2C77E", "#C99A3C", "#3A3532", "#EADBB0", "#D4A94E"));
+    }
+
+    /** Timuridische Fliesen aus Samarkand und Buchara: Türkis, Kobalt, Weiß auf Ziegel. */
+    public static Palette timurid() {
+        return new Palette("timuriden", "#B07A4F", "#F1ECE0", "#3A2A1F",
+                List.of("#1E8FA0", "#1B3F8A", "#B07A4F", "#F1ECE0", "#2FB3B0", "#D2A85A"),
+                List.of("#46B8C4", "#3A63B8", "#C9956A", "#FFFFFF", "#6FD0CC", "#E6C47E"));
+    }
+
+    /** Osmanische Iznik-Fliesen wie in der Rustem-Pasa-Moschee: Kobalt, Türkis, Tomatenrot, Grün auf Weiß. */
+    public static Palette iznik() {
+        return new Palette("iznik", "#1E3D8F", "#F7F4EC", "#1C2E6B",
+                List.of("#1E3D8F", "#2AA3B5", "#C0392B", "#2E7D4F", "#F7F4EC", "#5B8BD0"),
+                List.of("#3A5DB8", "#4FC3D2", "#DC5A45", "#4AA06C", "#FFFFFF", "#86AEE6"));
+    }
+
+    /**
+     * Holzgitter (Pandschara, Jali): Die Bänder sind die Holzstege, alle Felder sind Durchbrüche.
+     * Gedacht für die Darstellung mit Bändern.
+     */
+    public static Palette lattice() {
+        return new Palette("gitter", "#17120E", "#B98A55", "#5E4026",
+                List.of("#17120E", "#17120E", "#17120E", "#17120E", "#17120E", "#17120E"),
+                List.of("#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0"));
+    }
+
     public static List<Palette> presets() {
-        return List.of(zellij(), isfahan(), earth());
+        return List.of(zellij(), isfahan(), earth(), sandstone(), timurid(), iznik(), lattice());
     }
 
     /** Farbschemata für {@link #harmonic}. */

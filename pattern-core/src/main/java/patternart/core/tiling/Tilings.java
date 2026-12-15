@@ -57,8 +57,40 @@ public final class Tilings {
                 40, 80, 72);
     }
 
+    /**
+     * Langes Girih-Sechseck (Winkel 72, 144, 144, 72, 144, 144) mit Kantenlänge 1.
+     * Die Längsachse zeigt in Richtung {@code axis}, die beiden mittleren Kanten liegen parallel dazu.
+     */
+    public static Polygon girihHexagon(Vec2 center, double axis) {
+        double w = Math.sin(Math.toRadians(36));
+        double h = 0.5 + Math.cos(Math.toRadians(36));
+        Vec2[] pts = {new Vec2(-0.5, -w), new Vec2(0.5, -w), new Vec2(h, 0),
+                new Vec2(0.5, w), new Vec2(-0.5, w), new Vec2(-h, 0)};
+        List<Vec2> out = new java.util.ArrayList<>();
+        double c = Math.cos(axis), s = Math.sin(axis);
+        for (Vec2 p : pts) {
+            out.add(center.add(new Vec2(p.x() * c - p.y() * s, p.x() * s + p.y() * c)));
+        }
+        return new Polygon(out);
+    }
+
+    /**
+     * Zehnecke, die über lange Sechsecke verbunden sind (Girih-Kacheln). Grundlage vieler persischer und
+     * osmanischer 10er-Muster, etwa der Vorlage "Tan David / Rustem Pasa".
+     */
+    public static Tiling decagonHexagon() {
+        double w = 2 * Math.sin(Math.toRadians(36));
+        double l = 2 * apothem(10) + w;
+        Vec2 a = new Vec2(l, 0), b = Vec2.polar(l, 2 * Math.PI / 5);
+        return new Tiling("zehneck-sechseck", "Girih: Zehnecke und Sechsecke", a, b,
+                List.of(Polygon.regular(10, Vec2.ZERO, 1, 0),
+                        girihHexagon(a.mul(0.5), Math.PI / 2),
+                        girihHexagon(b.mul(0.5), 2 * Math.PI / 5 + Math.PI / 2)),
+                40, 80, 54, true);
+    }
+
     public static List<Tiling> all() {
-        return List.of(square(), octagon(), hexagon(), dodecagon(), girih(), sixteen());
+        return List.of(square(), octagon(), hexagon(), dodecagon(), girih(), decagonHexagon(), sixteen());
     }
 
     public static Tiling byId(String id) {
