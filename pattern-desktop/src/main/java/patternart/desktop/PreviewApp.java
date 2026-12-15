@@ -154,6 +154,12 @@ public class PreviewApp extends PApplet {
         widgets.add(new Button(() -> "Variantenblatt", this::sheet, () -> true));
         widgets.add(new Button(() -> "Variante speichern", this::save, () -> true));
         widgets.add(new Button(() -> "Variante öffnen", () -> selectInput("Variante öffnen", "fileSelected"), () -> true));
+        widgets.add(new Slider("Videodauer", "%.0f s", () -> 5, () -> 60, 1,
+                () -> variant.video.seconds, x -> variant.video.seconds = x, () -> true));
+        widgets.add(new Slider("Videoausschnitt", "%.1f×", () -> 1, () -> 4, 0.1,
+                () -> variant.video.zoom, x -> variant.video.zoom = x, () -> true));
+        widgets.add(new Button(() -> String.format(Locale.GERMAN, "Video %.0f s (1080p)", variant.video.seconds),
+                this::video, () -> true));
         widgets.add(new Button(() -> "Export PNG und TIFF",
                 () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
     }
@@ -319,7 +325,7 @@ public class PreviewApp extends PApplet {
         text("Export: " + RasterExporter.pixels(variant.layout().totalWidthMm(), variant.dpi) + " × "
                 + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi", x, y);
         y += 20;
-        text("Tasten: r Zufall, v Variantenblatt, s speichern, e Export", x, y);
+        text("Tasten: r Zufall, v Blatt, s speichern, e Export, w Video", x, y);
         fill(busy ? color(240, 190, 80) : color(150, 210, 150));
         text(status, x, height - 20);
     }
@@ -391,6 +397,7 @@ public class PreviewApp extends PApplet {
             case 'p' -> export(RasterExporter.Format.PNG);
             case 't' -> export(RasterExporter.Format.TIFF);
             case 'e' -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF);
+            case 'w' -> video();
             default -> {
                 if (keyCode == LEFT || keyCode == RIGHT) {
                     double step = keyCode == LEFT ? -0.5 : 0.5;
@@ -450,6 +457,20 @@ public class PreviewApp extends PApplet {
     private void export(RasterExporter.Format... formats) {
         Variant snapshot = variant.copy();
         background(() -> "Export fertig: " + RasterExporter.export(snapshot, OUTPUT, formats).get(0).getFileName());
+    }
+
+    private void video() {
+        Variant snapshot = variant.copy();
+        int total = snapshot.video.totalFrames();
+        background(() -> {
+            VideoExporter.Result r = VideoExporter.export(snapshot, OUTPUT, false, i -> {
+                if (i % snapshot.video.fps == 0) {
+                    status = "Video: Bild " + i + " von " + total;
+                    redraw();
+                }
+            });
+            return (r.frames() ? "Einzelbilder (ffmpeg fehlt): " : "Video fertig: ") + r.output().getFileName();
+        });
     }
 
     private interface Job {

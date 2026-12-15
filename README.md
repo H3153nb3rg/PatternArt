@@ -106,6 +106,7 @@ Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktab
 | `v` | Variantenblatt (4 × 4) |
 | `s` / `o` | Variante speichern / öffnen |
 | `p` / `t` / `e` | Export PNG / TIFF / beides |
+| `w` | Video vom Zeichenprozess |
 
 Zufallsvarianten wählen nur Werte, die zum Mustertyp passen. Der Startwert steht in der JSON, so lässt sich jede Zufallsvariante wieder erzeugen.
 
@@ -130,6 +131,22 @@ Jeder Export schreibt neben PNG und TIFF die zugehörige Varianten-JSON, damit d
 - PNG mit dpi im pHYs-Block, TIFF LZW-komprimiert mit 360 dpi im Header
 - Strichstärken sind in Millimetern angegeben und werden beim Export umgerechnet
 - Ein Export dauert wenige Sekunden und braucht rund 200 MB Arbeitsspeicher (eingestellt: `-Xmx4g`)
+
+## Video vom Zeichenprozess
+
+```bat
+gradlew.bat video --args="variants\stile\tan-david.json"
+gradlew.bat video --args="variants\stile\samarkand.json --sekunden 30 --zoom 2"
+```
+
+Das Video zeigt, wie die Grafik entsteht: erst das Gitter, dann die Inkreise, die Hilfsstrahlen und zuletzt die Musterlinien, jeweils von der Bildmitte nach außen. Am Ende wird die fertige Grafik (mit Feldern und Bändern) übergeblendet und bleibt einige Sekunden stehen.
+
+- Full HD 1920 × 1080, 30 Bilder je Sekunde, H.264 als MP4, ohne Ton
+- Einstellungen stehen in der Varianten-JSON unter `video`: Dauer (`seconds`, Standard 20), Standbild am Ende (`holdSeconds`, 3), `fps`, Größe und `zoom` (1 = größter 16:9-Ausschnitt der Seite, 2 = halbe Breite usw., immer mittig)
+- In der Vorschau: Regler **Videodauer** und **Videoausschnitt**, Knopf **Video** oder Taste `w`
+- `--bilder` schreibt statt des Videos die Einzelbilder als PNG
+- Braucht **ffmpeg**: unter Windows `winget install ffmpeg`. Liegt ffmpeg nicht im Suchpfad, den Pfad in der Umgebungsvariable `PATTERNART_FFMPEG` angeben. Ohne ffmpeg schreibt das Programm Einzelbilder.
+- 20 Sekunden Video brauchen etwa 10 bis 15 Sekunden Rechenzeit
 
 ## Linienrollen
 
