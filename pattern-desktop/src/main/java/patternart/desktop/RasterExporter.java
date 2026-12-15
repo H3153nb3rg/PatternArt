@@ -131,7 +131,7 @@ public final class RasterExporter {
         }
     }
 
-    private static String sanitize(String name) {
+    static String sanitize(String name) {
         String s = name == null ? "muster" : name.replaceAll("[^A-Za-z0-9äöüÄÖÜß_-]+", "-");
         return s.isBlank() ? "muster" : s;
     }

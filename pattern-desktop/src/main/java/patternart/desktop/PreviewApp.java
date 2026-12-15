@@ -187,6 +187,7 @@ public class PreviewApp extends PApplet {
                 this::video, () -> true));
         widgets.add(new Button(() -> "Export PNG und TIFF",
                 () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
+        widgets.add(new Button(() -> "Export SVG (Plotter)", this::exportSvg, () -> true));
     }
 
     /** Medaillon: Kreis, Vieleck, Kreis mit Fond, Vieleck mit Fond. */
@@ -357,7 +358,7 @@ public class PreviewApp extends PApplet {
         text("Export: " + RasterExporter.pixels(variant.layout().totalWidthMm(), variant.dpi) + " × "
                 + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi", x, y);
         y += 20;
-        text("Tasten: r Zufall, v Blatt, s speichern, e Export, w Video", x, y);
+        text("Tasten: r Zufall, v Blatt, s speichern, e Export, x SVG, w Video", x, y);
         // Seitenleiste mit dem Mausrad verschiebbar, wenn nicht alles passt
         float content = y + scroll + 10;
         maxScroll = Math.max(0, content - (height - 44));
@@ -458,6 +459,7 @@ public class PreviewApp extends PApplet {
             case 't' -> export(RasterExporter.Format.TIFF);
             case 'e' -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF);
             case 'w' -> video();
+            case 'x' -> exportSvg();
             default -> {
                 if (keyCode == LEFT || keyCode == RIGHT) {
                     double step = keyCode == LEFT ? -0.5 : 0.5;
@@ -517,6 +519,11 @@ public class PreviewApp extends PApplet {
     private void export(RasterExporter.Format... formats) {
         Variant snapshot = variant.copy();
         background(() -> "Export fertig: " + RasterExporter.export(snapshot, OUTPUT, formats).get(0).getFileName());
+    }
+
+    private void exportSvg() {
+        Variant snapshot = variant.copy();
+        background(() -> "Plotter-SVG: " + PlotExporter.export(snapshot, OUTPUT, PlotExporter.DEFAULT_PEN_MM).summary());
     }
 
     private void video() {

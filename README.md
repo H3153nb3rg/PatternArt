@@ -9,7 +9,7 @@ Konzept und Entscheidungen stehen im Projektdokument; dieser Stand umfasst **Pha
 | Modul | Inhalt |
 | --- | --- |
 | `pattern-core` | Reines Java ohne Processing und ohne `java.awt`: Geometrie, planarer Graph, Kachelungen, Konstruktionen, Seitenlayout, Stile, Varianten-JSON, Zufallsvarianten. Kann später von der Android-App genutzt werden. |
-| `pattern-desktop` | Processing-Vorschau mit Reglern und Tasten, Druckexport als PNG und TIFF über Java2D, Variantenblatt. |
+| `pattern-desktop` | Processing-Vorschau mit Reglern und Tasten, Druckexport als PNG und TIFF über Java2D, SVG für den Stiftplotter, Variantenblatt. |
 
 ## Voraussetzungen
 
@@ -109,7 +109,7 @@ Umrisse und Rahmen werden als Musterlinien gezeichnet, also als Bänder, gefloch
 
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Komposition, Medaillon, Eckmedaillons, Rahmen, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Komposition, Medaillon, Eckmedaillons, Rahmen, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export, Export SVG (Plotter). Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
 
 | Taste | Wirkung |
 | --- | --- |
@@ -128,6 +128,7 @@ Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktab
 | `v` | Variantenblatt (4 × 4) |
 | `s` / `o` | Variante speichern / öffnen |
 | `p` / `t` / `e` | Export PNG / TIFF / beides |
+| `x` | Export SVG für den Stiftplotter |
 | `w` | Video vom Zeichenprozess |
 
 Zufallsvarianten wählen nur Werte, die zum Mustertyp passen. Der Startwert steht in der JSON, so lässt sich jede Zufallsvariante wieder erzeugen.
@@ -153,6 +154,24 @@ Jeder Export schreibt neben PNG und TIFF die zugehörige Varianten-JSON, damit d
 - PNG mit dpi im pHYs-Block, TIFF LZW-komprimiert mit 360 dpi im Header
 - Strichstärken sind in Millimetern angegeben und werden beim Export umgerechnet
 - Ein Export dauert wenige Sekunden und braucht rund 200 MB Arbeitsspeicher (eingestellt: `-Xmx4g`)
+
+## SVG für den Stiftplotter
+
+```bat
+gradlew.bat export --args="variants\stile\mamluk-koran.json --svg"
+gradlew.bat export --args="variants\stile\mamluk-koran.json --svg --pen 0.5 --out D:\Plotter"
+```
+
+In der Vorschau: Knopf **Export SVG (Plotter)** oder Taste `x`. Geschrieben wird `<name>-<zeit>-plotter.svg` mit der Varianten-JSON daneben.
+
+- Einfarbig schwarz, in Millimetern (`width="420mm"` usw.), Seite wie beim Druck
+- Jede sichtbare Linienrolle ist eine eigene Ebene (Inkscape-Ebenen: Grundgitter, Konstruktionskreis, Hilfslinie, Musterlinie bzw. Bänder). So lässt sich jede Ebene mit einem anderen Stift oder gar nicht plotten.
+- **Bänder** werden als Umrisslinien ausgegeben. Flache Bänder verschmelzen an Kreuzungen; beim Flechtband laufen die Ränder des oberen Bandes durch, die des unteren enden an ihm. Felder, Farben und Schatten gibt es im Plot nicht.
+- Bei **Fläche** ohne Bänder werden die Musterlinien (die Feldgrenzen) geplottet, auch wenn sie in der Vorschau ausgeblendet sind
+- Gestrichelte Hilfslinien werden in echte Striche zerlegt, Kreise in feine Vielecke (höchstens 0,01 mm Abweichung)
+- Für kurze Plotzeiten: doppelte und überlappende Linien (z. B. Kachelkanten) werden nur einmal gezeichnet, Strecken zu Linienzügen verkettet und die Züge so geordnet, dass der Stift wenig leer fährt. Linien auf dem Blattrand entfallen.
+- `--pen` setzt nur die Strichbreite der Ansicht am Bildschirm (Standard 0,3 mm); der Plotter zeichnet mit dem eingelegten Stift
+- Nach dem Export stehen Zahl der Linienzüge, Zeichenweg und Leerfahrt in der Statuszeile bzw. Konsole, z. B. Mamluk-Koran A2: 228 Züge, 28,6 m Zeichenweg, 3,2 m Leerfahrt
 
 ## Video vom Zeichenprozess
 
