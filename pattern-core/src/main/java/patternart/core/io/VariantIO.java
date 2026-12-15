@@ -41,6 +41,9 @@ public final class VariantIO {
         if (v.zone == null) {
             v.zone = d.zone;
         }
+        if (v.video == null) {
+            v.video = d.video;
+        }
         return v;
     }
 

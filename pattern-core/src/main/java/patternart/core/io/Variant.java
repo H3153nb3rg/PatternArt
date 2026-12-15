@@ -76,6 +76,9 @@ public class Variant {
 
     public ZoneSettings zone = new ZoneSettings();
 
+    /** Video vom Zeichenprozess. */
+    public patternart.core.video.VideoSettings video = new patternart.core.video.VideoSettings();
+
     public PageLayout layout() {
         double w = landscape ? format.heightMm : format.widthMm;
         double h = landscape ? format.widthMm : format.heightMm;
