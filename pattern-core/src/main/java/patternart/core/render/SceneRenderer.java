@@ -127,21 +127,32 @@ public final class SceneRenderer {
         }
         drawBands(all, closed, pal, canvas, band, contour);
 
-        List<double[]> over = new ArrayList<>(), overContour = new ArrayList<>(), overShadow = new ArrayList<>(),
-                under = new ArrayList<>();
-        // Kontur des oberen Stücks etwas kürzer: sonst bleibt an den Stückenden eine feine Naht im Band sichtbar
-        double trim = 1.5 / pxPerMm;
+        List<double[]> over = new ArrayList<>(), overShadow = new ArrayList<>(), under = new ArrayList<>(),
+                crossClip = new ArrayList<>();
         for (Interlace.Crossing c : res.crossings()) {
-            double sin = Math.max(0.25, c.sinAngle());
-            double half = Math.min(total * 3, (total / 2) / sin + total * 0.2) / pxPerMm;
+            double sin = Math.max(0.12, c.sinAngle());
+            // Länge, über die sich die Bänder überdecken, mit etwas Zugabe; bei flachen Kreuzungen lang, das obere
+            // Stück wird ja auf das untere Band zugeschnitten
+            // Die Überdeckung zweier Bänder ist ein Parallelogramm; seine Ecken liegen entlang eines Bandes
+            // (total/2)·(1 + cos)/sin von der Kreuzung entfernt
+            double reach = (total / 2) * (1 + Math.sqrt(1 - sin * sin)) / sin;
+            double half = Math.min(total * 8, reach + total * 0.2) / pxPerMm;
+            // Zuschnitt nur so lang wie die Überdeckung selbst, damit kein drittes Band in der Nähe mitgetroffen wird
+            double clipHalf = Math.min(total * 8, reach + 2) / pxPerMm;
             Interlace.Strand os = res.strands().get(c.overStrand()), us = res.strands().get(c.underStrand());
-            over.add(xy(os.piece(c.overPos() - half, c.overPos() + half), false, pxPerMm, ox, oy));
-            overContour.add(xy(os.piece(c.overPos() - half + trim, c.overPos() + half - trim), false, pxPerMm, ox, oy));
+            double[] or = os.straightRange(c.overPos(), half, half, Math.toRadians(30));
+            over.add(xy(os.piece(or[0], or[1]), false, pxPerMm, ox, oy));
             double ext = 0.6 * total / pxPerMm;
             // Schattenstück länger als das sichtbare Stück, damit der Schatten nicht stumpf am Stückende abbricht
             overShadow.add(xy(os.piece(c.overPos() - half - ext, c.overPos() + half + ext), false, pxPerMm, ox, oy));
             double[] ur = us.straightRange(c.underPos(), half + ext, half + ext, Math.toRadians(30));
             under.add(xy(us.piece(ur[0], ur[1]), false, pxPerMm, ox, oy));
+            double[] cr = us.straightRange(c.underPos(), clipHalf, clipHalf, Math.toRadians(30));
+            // Liegt die Kreuzung dicht an einer spitzen Ecke, verschmelzen dort die Bänder ohnehin; ein neu
+            // gezeichnetes Stück endete dann mitten in der Fläche und hinterließe Kerben. Solche Kreuzungen bleiben,
+            // wie die Bänder liegen.
+            boolean nearCorner = cr[1] - cr[0] < 2 * clipHalf * 0.999 || or[1] - or[0] < 2 * half * 0.999;
+            crossClip.add(nearCorner ? null : xy(us.piece(cr[0], cr[1]), false, pxPerMm, ox, oy));
         }
         if (shadow && canvas.supportsMask() && !over.isEmpty()) {
             canvas.beginMask();
@@ -152,15 +163,25 @@ public final class SceneRenderer {
             // Der Schatten fällt nur aufs untere Band, nicht auf die Fortsetzung des oberen Bandes (enge Schleifen)
             canvas.endMask(shadowColor, blur, d, d, under, overShadow, total);
         }
-        if (contour > 0) {
-            canvas.stroke(Colors.parse(pal.contour()), total, null, true);
-            for (double[] xy : overContour) {
-                canvas.polyline(xy, false);
+        // Das obere Band nur dort neu zeichnen, wo es das untere Band überdeckt. Ohne diesen Zuschnitt legten sich
+        // die Stückenden mit ihrer Kontur über benachbarte Bänder (dunkle Kerben an dichten Stellen).
+        int contourColor = Colors.parse(pal.contour()), bandColor = Colors.parse(pal.band());
+        // Erst das Band, dann nur die beiden Konturstreifen, beides auf das untere Band zugeschnitten. Würde die
+        // Kontur als volle Breite unter dem Band gezeichnet, bliebe am geglätteten Rand des Zuschnitts eine feine
+        // Konturlinie quer im Band stehen.
+        for (int i = 0; i < over.size(); i++) {
+            if (crossClip.get(i) == null) {
+                continue;
             }
-        }
-        canvas.stroke(Colors.parse(pal.band()), band, null, true);
-        for (double[] xy : over) {
-            canvas.polyline(xy, false);
+            boolean clipped = canvas.pushClip(crossClip.get(i), total);
+            canvas.stroke(bandColor, band, null, true);
+            canvas.polyline(over.get(i), false);
+            if (contour > 0) {
+                canvas.rails(over.get(i), total, band, contourColor);
+            }
+            if (clipped) {
+                canvas.popClip();
+            }
         }
     }
 

@@ -156,6 +156,36 @@ public final class Java2DCanvas implements Canvas {
         g.drawImage(tinted, ox, oy, null);
     }
 
+    @Override
+    public void rails(double[] xy, double outerPx, double innerPx, int argb) {
+        Path2D.Double p = path(xy, false);
+        java.awt.geom.Area a = new java.awt.geom.Area(
+                new BasicStroke((float) outerPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f).createStrokedShape(p));
+        a.subtract(new java.awt.geom.Area(
+                new BasicStroke((float) innerPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f).createStrokedShape(p)));
+        g.setColor(mask != null ? Color.WHITE : new Color(argb, true));
+        g.fill(a);
+    }
+
+    private final java.util.ArrayDeque<java.awt.Shape> clips = new java.util.ArrayDeque<>();
+
+    @Override
+    public boolean pushClip(double[] xy, double widthPx) {
+        java.awt.Shape old = g.getClip();
+        clips.push(old == null ? NO_CLIP : old);
+        BasicStroke st = new BasicStroke((float) widthPx, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f);
+        g.clip(st.createStrokedShape(path(xy, false)));
+        return true;
+    }
+
+    @Override
+    public void popClip() {
+        java.awt.Shape old = clips.pop();
+        g.setClip(old == NO_CLIP ? null : old);
+    }
+
+    private static final java.awt.Shape NO_CLIP = new java.awt.Rectangle();
+
     private static Path2D.Double path(double[] xy, boolean closed) {
         Path2D.Double p = new Path2D.Double();
         p.moveTo(xy[0], xy[1]);
