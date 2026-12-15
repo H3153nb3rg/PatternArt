@@ -18,8 +18,17 @@ public class Variant {
     /** Mustergenerator, siehe {@link Generators}. */
     public String generator = "achter-stern";
 
-    /** Sternpolygon {8/k}: 2 oder 3. */
+    /** Sternpolygon {8/k}: 2 oder 3 (nur Generator "achter-stern"). */
     public int starStep = 2;
+
+    /** Kachelung für den Generator "hankin", siehe {@link patternart.core.tiling.Tilings}. */
+    public String tiling = "achteck";
+
+    /** Kontaktwinkel in Grad zwischen Strahl und Kante (Generator "hankin"). */
+    public double contactAngle = 67.5;
+
+    /** Kontaktabstand als Anteil der Kantenlänge, 0 = beide Strahlen starten in der Kantenmitte. */
+    public double contactOffset = 0;
 
     /** Rapporte über die Breite des Endformats. */
     public double columns = 4;

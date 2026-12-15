@@ -5,7 +5,7 @@ import java.util.List;
 /** Verzeichnis aller Mustergeneratoren. */
 public final class Generators {
 
-    private static final List<PatternGenerator> ALL = List.of(new EightFoldStarConstruction());
+    private static final List<PatternGenerator> ALL = List.of(new EightFoldStarConstruction(), new HankinConstruction());
 
     private Generators() {
     }
