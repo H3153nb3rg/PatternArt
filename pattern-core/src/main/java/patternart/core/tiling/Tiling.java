@@ -21,12 +21,24 @@ import java.util.List;
  * @param minAngle    kleinster sinnvoller Kontaktwinkel in Grad
  * @param maxAngle    größter sinnvoller Kontaktwinkel in Grad
  * @param defaultAngle typischer Kontaktwinkel in Grad
+ * @param girihFill   Zwischenfelder in Girih-Kacheln zerlegen (10er-Kachelungen)
  */
 public record Tiling(String id, String label, Vec2 a, Vec2 b, List<Polygon> seeds,
-                     double minAngle, double maxAngle, double defaultAngle) {
+                     double minAngle, double maxAngle, double defaultAngle, boolean girihFill) {
 
-    /** Alle Felder, deren Schwerpunkt in der Grundzelle liegt, jeweils gegen den Uhrzeigersinn. */
+    public Tiling(String id, String label, Vec2 a, Vec2 b, List<Polygon> seeds,
+                  double minAngle, double maxAngle, double defaultAngle) {
+        this(id, label, a, b, seeds, minAngle, maxAngle, defaultAngle, false);
+    }
+
+    private static final java.util.Map<String, List<Polygon>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Alle Felder, deren Schwerpunkt in der Grundzelle liegt, jeweils gegen den Uhrzeigersinn (zwischengespeichert). */
     public List<Polygon> cellFaces() {
+        return CACHE.computeIfAbsent(id, k -> List.copyOf(computeCellFaces()));
+    }
+
+    private List<Polygon> computeCellFaces() {
         List<Segment> edges = new ArrayList<>();
         for (int j = -1; j <= 2; j++) {
             for (int i = -1; i <= 2; i++) {
@@ -48,7 +60,12 @@ public record Tiling(String id, String label, Vec2 a, Vec2 b, List<Polygon> seed
             }
             double[] uv = latticeCoords(f.centroid());
             if (inCell(uv[0]) && inCell(uv[1])) {
-                out.add(f);
+                if (girihFill && !f.isRegular(1e-6)) {
+                    List<Polygon> parts = GirihFill.fill(f);
+                    out.addAll(parts.isEmpty() ? List.of(f) : parts);
+                } else {
+                    out.add(f);
+                }
             }
         }
         return out;

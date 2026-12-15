@@ -36,6 +36,19 @@ public class Variant {
     /** Kontaktabstand als Anteil der Kantenlänge, 0 = beide Strahlen starten in der Kantenmitte. */
     public double contactOffset = 0;
 
+    /**
+     * Drehung in Grad: Die zur End-Ecke geneigten Strahlen bekommen Kontaktwinkel + Drehung, die anderen
+     * Kontaktwinkel − Drehung. So entstehen gedrehte Sterne (Mashhad twist). 0 = symmetrisch.
+     */
+    public double twist = 0;
+
+    /**
+     * Rosetten nach Lee in regelmäßigen Feldern ab dem Achteck: 0 = aus, sonst Länge der Blattseite im Verhältnis
+     * zum Strahl bis zur Schulter (typisch 0,5 bis 1,5). Nur wirksam, wenn sich die Strahlen benachbarter Kanten im
+     * Feld treffen, also bei kleineren Kontaktwinkeln.
+     */
+    public double rosette = 0;
+
     /** Rapporte über die Breite des Endformats. */
     public double columns = 4;
 

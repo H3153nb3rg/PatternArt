@@ -35,9 +35,39 @@ Unter Linux und macOS `./gradlew` statt `gradlew.bat`.
 | Sechsecke | Hankin | 6er-Sterne |
 | Zwölfecke und Dreiecke | Hankin | 12er-Sterne |
 | Girih: Zehnecke und Fliegen | Hankin | persische 10er-Sterne |
+| Girih: Zehnecke und Sechsecke | Hankin | 10er-Muster mit großen Zehnecken, Grundlage von Tan David / Rustem Pasa und Yazd |
 | 16-Ecke und Achtecke | Hankin | 16er-Sterne mit 8er-Sternen, maurischer Stil |
 
-Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Kontaktwinkel** zur Kante; wo sie sich treffen, entsteht die Musterlinie. Der **Kontaktabstand** teilt den Startpunkt in zwei Punkte. Die Zwischenfelder jeder Kachelung (Quadrate, Dreiecke, Fliegen, ...) werden automatisch berechnet.
+Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Kontaktwinkel** zur Kante; wo sie sich treffen, entsteht die Musterlinie. Der **Kontaktabstand** teilt den Startpunkt in zwei Punkte: positiv laufen die Linien an der Kante auseinander, negativ kreuzen sie sich kurz dahinter und bilden die kleinen Rauten, die viele osmanische und persische Muster haben. Die Zwischenfelder jeder Kachelung (Quadrate, Dreiecke, Fliegen, ...) werden automatisch berechnet; bei den 10er-Kachelungen werden sie in die fünf Girih-Kacheln zerlegt (Zehneck, Fünfeck, langes Sechseck, Fliege, Raute).
+
+- **Drehung:** Die beiden Strahlen einer Kante bekommen Kontaktwinkel + Drehung und Kontaktwinkel − Drehung. Die Sterne werden dadurch windradartig gedreht (Mashhad twist).
+- **Rosette:** In regelmäßigen Feldern ab dem Achteck entsteht eine Rosette nach A. J. Lee: ein Kranz sechseckiger Blätter um einen Innenstern. Der Wert ist die Länge der Blattseite im Verhältnis zum Strahl; 0 schaltet die Rosette aus. Rosetten brauchen kleinere Kontaktwinkel (beim Zehneck unter 72°), sonst bleibt der Stern.
+
+## Stilvorlagen
+
+Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakter eines Stils, sie sind keine Nachbildungen bestimmter Bauwerke.
+
+| Vorlage | Grundlage |
+| --- | --- |
+| Tan David / Rustem Pasa | Zehnecke und Sechsecke, 54°, Kontaktabstand −0,20, Iznik-Farben |
+| Kukeldash-Madrasa | Girih aus Zehnecken und Fliegen, timuridische Farben |
+| Nodir-Devon-Begi-Madrasa | 10er-Sterne mit Farbzone um die Rosetten |
+| Dekagonale Pandschara | Holzgitter: Bänder als Stege, Felder als Durchbrüche (Palette `gitter`) |
+| Sikandra | 8er-Sterne, weiße Marmorbänder auf rotem Sandstein |
+| Plus Mashhad twist | 8er-Sterne und Kreuze mit Drehung 10° |
+| Samarkand | 12er-Rosetten nach Lee |
+| Banding Mashhad | breite Bänder um 16er-Rosetten; Über-unter-Flechtung folgt in Phase 5 |
+| Grid pattern (Tony Lee) | Zwölfeckraster mit sichtbaren Konstruktionslinien |
+| Dekagonales Raster, Yazd | 10er-Rosetten nach Lee |
+| Maurische 16er-Rosette | 16er-Rosetten nach Lee mit 8er-Sternen, Zellij-Farben |
+
+In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Dateien liegen sie unter `variants\stile\`. Das Stilblatt mit allen Vorlagen:
+
+```bat
+gradlew.bat stilblatt
+```
+
+schreibt `output\stilblatt.png` und erzeugt die JSON-Dateien neu. Extended Yazd mit Wirbeln und Schlaufen braucht gekrümmte Linien und kommt in Phase 6.
 
 ## Darstellung
 
@@ -49,13 +79,13 @@ Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Ko
 
 Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen dieselbe Farbe, benachbarte Formklassen möglichst verschiedene.
 
-**Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
+**Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe), `sandstein` (roter Sandstein, weißer Marmor), `timuriden` (Türkis, Kobalt, Weiß auf Ziegel), `iznik` (Kobalt, Türkis, Tomatenrot, Grün auf Weiß), `gitter` (Holzstege, dunkle Durchbrüche, für Fläche mit Bändern), `blau-weiss` (Thatta), `marmor` (Pietra dura, Itimad-ud-Daula), `gold-lapis` (mamlukische Koran-Illumination) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
 
 **Farbzone:** Felder um jede 2., 3. oder 4. Rosette bekommen die Zonenfarben der Palette, mit weichem Übergang nach außen.
 
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Mustertyp, Kontaktwinkel, Kontaktabstand, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
 
 | Taste | Wirkung |
 | --- | --- |

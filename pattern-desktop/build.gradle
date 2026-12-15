@@ -34,3 +34,12 @@ tasks.register('sheet', JavaExec) {
     maxHeapSize = '2g'
     workingDir = rootProject.projectDir
 }
+
+tasks.register('stilblatt', JavaExec) {
+    group = 'application'
+    description = 'Stilblatt aller Stilvorlagen und variants/stile/*.json: gradlew stilblatt'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'patternart.desktop.StyleSheet'
+    maxHeapSize = '2g'
+    workingDir = rootProject.projectDir
+}

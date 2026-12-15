@@ -30,8 +30,61 @@ public final class Palettes {
                 List.of("#6F72B8", "#9C9BC8", "#3E3A8C", "#C9C6E4", "#8C8AC0", "#E4E2F2"));
     }
 
+    /** Mogulische Steinintarsie wie in Sikandra: roter Sandstein, weißer Marmor, schwarzer und gelber Stein. */
+    public static Palette sandstone() {
+        return new Palette("sandstein", "#8E3B25", "#F3EEE6", "#4E2016",
+                List.of("#9C4127", "#B5583A", "#7E3220", "#1E1B1A", "#C9A27A", "#A84B2E"),
+                List.of("#D8B25A", "#E2C77E", "#C99A3C", "#3A3532", "#EADBB0", "#D4A94E"));
+    }
+
+    /** Timuridische Fliesen aus Samarkand und Buchara: Türkis, Kobalt, Weiß auf Ziegel. */
+    public static Palette timurid() {
+        return new Palette("timuriden", "#B07A4F", "#F1ECE0", "#3A2A1F",
+                List.of("#1E8FA0", "#1B3F8A", "#B07A4F", "#F1ECE0", "#2FB3B0", "#D2A85A"),
+                List.of("#46B8C4", "#3A63B8", "#C9956A", "#FFFFFF", "#6FD0CC", "#E6C47E"));
+    }
+
+    /** Osmanische Iznik-Fliesen wie in der Rustem-Pasa-Moschee: Kobalt, Türkis, Tomatenrot, Grün auf Weiß. */
+    public static Palette iznik() {
+        return new Palette("iznik", "#1E3D8F", "#F7F4EC", "#1C2E6B",
+                List.of("#1E3D8F", "#2AA3B5", "#C0392B", "#2E7D4F", "#F7F4EC", "#5B8BD0"),
+                List.of("#3A5DB8", "#4FC3D2", "#DC5A45", "#4AA06C", "#FFFFFF", "#86AEE6"));
+    }
+
+    /**
+     * Holzgitter (Pandschara, Jali): Die Bänder sind die Holzstege, alle Felder sind Durchbrüche.
+     * Gedacht für die Darstellung mit Bändern.
+     */
+    public static Palette lattice() {
+        return new Palette("gitter", "#17120E", "#B98A55", "#5E4026",
+                List.of("#17120E", "#17120E", "#17120E", "#17120E", "#17120E", "#17120E"),
+                List.of("#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0"));
+    }
+
+    /** Blau-weiße Fliesen wie in Thatta (Sindh): Kobalt und Türkis auf Weiß. */
+    public static Palette blueWhite() {
+        return new Palette("blau-weiss", "#F6F4EE", "#F6F4EE", "#1A2F6E",
+                List.of("#1F4AA8", "#F6F4EE", "#3FA0C8", "#14306E", "#BFD6EE", "#2E6CC2"),
+                List.of("#2E63CC", "#FFFFFF", "#68C0E0", "#24489A", "#DCEAF8", "#4C8AE0"));
+    }
+
+    /** Pietra dura wie am Grab des Itimad-ud-Daula: weißer Marmor mit Farbsteinen. */
+    public static Palette marbleInlay() {
+        return new Palette("marmor", "#F2EFE8", "#2A2522", "#2A2522",
+                List.of("#F2EFE8", "#B5462F", "#C9A24A", "#3E6B4F", "#E6DFD2", "#5A4A6E"),
+                List.of("#FFFFFF", "#D2603F", "#E2BE62", "#55886A", "#F2ECE0", "#7A6A92"));
+    }
+
+    /** Mamlukische Koran-Illumination: Gold und Lapislazuli, dazu Rot und Grün. */
+    public static Palette goldLapis() {
+        return new Palette("gold-lapis", "#1B2A6B", "#D4AF5A", "#6E5320",
+                List.of("#1B2A6B", "#F3E9CF", "#2F4FA8", "#B23A2A", "#2E6A4F", "#E0C277"),
+                List.of("#2B3E94", "#FFF6DE", "#4A6CC8", "#D0503C", "#3F8A66", "#F0D896"));
+    }
+
     public static List<Palette> presets() {
-        return List.of(zellij(), isfahan(), earth());
+        return List.of(zellij(), isfahan(), earth(), sandstone(), timurid(), iznik(), lattice(),
+                blueWhite(), marbleInlay(), goldLapis());
     }
 
     /** Farbschemata für {@link #harmonic}. */

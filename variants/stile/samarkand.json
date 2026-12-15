@@ -1,0 +1,88 @@
+{
+  "name": "stil-samarkand",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "zwoelfeck",
+  "contactAngle": 50.0,
+  "contactOffset": 0.0,
+  "twist": 0.0,
+  "rosette": 1.0,
+  "columns": 3.0,
+  "format": "A2",
+  "landscape": true,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "timuriden",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "timuriden",
+      "ground": "#B07A4F",
+      "band": "#F1ECE0",
+      "contour": "#3A2A1F",
+      "fields": [
+        "#1E8FA0",
+        "#1B3F8A",
+        "#B07A4F",
+        "#F1ECE0",
+        "#2FB3B0",
+        "#D2A85A"
+      ],
+      "zone": [
+        "#46B8C4",
+        "#3A63B8",
+        "#C9956A",
+        "#FFFFFF",
+        "#6FD0CC",
+        "#E6C47E"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 2.0,
+    "contourMm": 0.35
+  },
+  "zone": {
+    "enabled": false,
+    "every": 3,
+    "radius": 1.0
+  }
+}
