@@ -43,6 +43,19 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
      * @param zone  Farbzonen oder {@code null}
      */
     public Scene arrange(Motif motif, List<MotifFace> faces, ZoneSettings zone) {
+        return arrange(motif, faces, zone, null);
+    }
+
+    /** Maßstab Millimeter je Motiveinheit. */
+    public double scale(Motif motif) {
+        return trimWidthMm / columns / motif.latticeA().length();
+    }
+
+    /**
+     * Wie oben; mit {@code anchor} (Punkt in Motivkoordinaten, etwa die Mitte einer Rosette) liegt dieser Punkt
+     * genau in der Seitenmitte.
+     */
+    public Scene arrange(Motif motif, List<MotifFace> faces, ZoneSettings zone, Vec2 anchor) {
         double tile = trimWidthMm / columns;
         double scale = tile / motif.latticeA().length();
         Rect page = new Rect(0, 0, totalWidthMm(), totalHeightMm());
@@ -51,7 +64,9 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
         Vec2 a = motif.latticeA().mul(scale);
         Vec2 b = motif.latticeB().mul(scale);
         double shiftX = (Math.round(columns) % 2 == 0) ? tile / 2 : 0;
-        Vec2 origin = new Vec2(totalWidthMm() / 2 + shiftX, totalHeightMm() / 2);
+        Vec2 origin = anchor == null
+                ? new Vec2(totalWidthMm() / 2 + shiftX, totalHeightMm() / 2)
+                : new Vec2(totalWidthMm() / 2, totalHeightMm() / 2).sub(anchor.mul(scale));
 
         double extent = motif.primitives().stream().mapToDouble(PageLayout::extent).max().orElse(1);
         for (MotifFace f : faces) {

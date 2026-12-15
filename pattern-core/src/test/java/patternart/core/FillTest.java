@@ -148,7 +148,7 @@ class FillTest {
         for (long seed = 0; seed < 20; seed++) {
             Variant r = Randomizer.randomize(base, seed, true);
             assertNotNull(r.fill.palette);
-            assertDoesNotThrow(r::scene);
+            assertDoesNotThrow(() -> r.scene());
         }
     }
 }

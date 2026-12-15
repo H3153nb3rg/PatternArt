@@ -69,6 +69,7 @@ Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakt
 | Extended Yazd mit Schwüngen und Schleifen | Zehnecke und Sechsecke, 54°, Schwung 0,25, Schleifen 0,4, Flechtband |
 | Umayyaden-Moschee | Sechsersterne mit überlappenden Kreisen, geflochten, Gold auf Lapis |
 | Große Moschee von Kairouan | nur Kreise auf dem Quadratraster, geflochten, Sandstein |
+| Mamlukischer Koran, Frontispiz | Zentralkomposition: 16er-Rosette im Medaillon, Viertelrosetten in den Ecken, Bänder im Grund, Gold auf Lapis |
 | Chellah (Sebka-Netz) | Rautennetz aus geschwungenen Linien; Annäherung, echte Vielpassbögen gibt es noch nicht |
 
 In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Dateien liegen sie unter `variants\stile\`. Das Stilblatt mit allen Vorlagen:
@@ -95,9 +96,20 @@ Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen 
 
 **Farbzone:** Felder um jede 2., 3. oder 4. Rosette bekommen die Zonenfarben der Palette, mit weichem Übergang nach außen.
 
+## Zentralkomposition
+
+Statt die ganze Seite mit Rapporten zu füllen, setzt **Komposition: Medaillon mit Rahmen** eine große Rosette in die Seitenmitte, wie auf mamlukischen Koran-Frontispizen. Die größte regelmäßige Fläche der Kachelung (etwa das 16-Eck) liegt dann genau in der Mitte; **Rapporte** bestimmt, wie groß sie wird.
+
+- **Medaillon:** Kreis oder Vieleck in der Form der Mittelrosette. Der Regler gibt den Radius im Verhältnis zur halben kürzeren Seite im Rahmen an.
+- **Eckmedaillons:** Viertelkreise in den Rahmenecken, Radius im Verhältnis zum Medaillon, 0 = keine.
+- **Rahmen:** doppelter Rahmen im Abstand vom Rand in mm, 0 = keiner.
+- **Fond:** leer oder mit Muster. Mit Muster laufen die Bänder auch im Grund weiter, farbige Felder gibt es nur in Medaillon und Ecken. Der Knopf „Medaillon“ wechselt reihum Kreis, Vieleck, Kreis mit Fond, Vieleck mit Fond.
+
+Umrisse und Rahmen werden als Musterlinien gezeichnet, also als Bänder, geflochten und im Video. In der JSON stehen die Werte unter `composition`.
+
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
+Rechts sind Knöpfe und Regler: Stilvorlage, Mustertyp, Kontaktwinkel, Kontaktabstand, Drehung, Rosette, Schwung, Schleifen, Kreise, Komposition, Medaillon, Eckmedaillons, Rahmen, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Flechtband, Schatten, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen. Passt nicht alles auf den Bildschirm, lässt sich die Leiste mit dem Mausrad verschieben.
 
 | Taste | Wirkung |
 | --- | --- |

@@ -48,8 +48,7 @@ public final class StyleSheet {
             Variant v = p.load();
             Motif motif = v.motif();
             PageLayout layout = new PageLayout(THUMB_MM, THUMB_MM, 0, Math.max(1, v.columns * 0.6));
-            Scene scene = v.mode == RenderMode.LINIEN ? layout.arrange(motif)
-                    : layout.arrange(motif, FaceFinder.find(motif), v.zone);
+            Scene scene = v.scene(layout);
             BufferedImage thumb = RasterExporter.renderScene(scene, v.appearance(), THUMB, 1.0);
             int x = GAP + (i % COLS) * (THUMB + GAP);
             int y = GAP + 40 + (i / COLS) * (THUMB + LABEL + GAP);

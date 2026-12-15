@@ -101,5 +101,14 @@
     "widthPx": 1920,
     "heightPx": 1080,
     "zoom": 1.0
+  },
+  "composition": {
+    "central": false,
+    "shape": "kreis",
+    "radius": 0.8,
+    "corner": 0.45,
+    "frameMm": 15.0,
+    "innerFrameMm": 6.0,
+    "background": false
   }
 }

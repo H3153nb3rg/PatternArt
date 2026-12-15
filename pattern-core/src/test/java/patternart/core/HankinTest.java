@@ -112,7 +112,7 @@ class HankinTest {
         for (long seed = 0; seed < 50; seed++) {
             Variant r = Randomizer.randomize(base, seed, true);
             assertTrue(r.contactAngle >= t.minAngle() && r.contactAngle <= t.maxAngle());
-            assertDoesNotThrow(r::scene);
+            assertDoesNotThrow(() -> r.scene());
         }
     }
 

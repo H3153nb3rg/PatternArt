@@ -44,6 +44,9 @@ public final class VariantIO {
         if (v.video == null) {
             v.video = d.video;
         }
+        if (v.composition == null) {
+            v.composition = d.composition;
+        }
         return v;
     }
 
