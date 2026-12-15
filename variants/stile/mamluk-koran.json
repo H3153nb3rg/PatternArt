@@ -1,0 +1,114 @@
+{
+  "name": "stil-mamluk-koran",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "sechzehn",
+  "contactAngle": 60.0,
+  "contactOffset": 0.0,
+  "twist": 0.0,
+  "rosette": 0.9,
+  "swirl": 0.0,
+  "loop": 0.0,
+  "circle": 0.0,
+  "circleOnly": false,
+  "columns": 1.5,
+  "format": "A2",
+  "landscape": false,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "gold-lapis",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "gold-lapis",
+      "ground": "#1B2A6B",
+      "band": "#D4AF5A",
+      "contour": "#6E5320",
+      "fields": [
+        "#1B2A6B",
+        "#F3E9CF",
+        "#2F4FA8",
+        "#B23A2A",
+        "#2E6A4F",
+        "#E0C277"
+      ],
+      "zone": [
+        "#2B3E94",
+        "#FFF6DE",
+        "#4A6CC8",
+        "#D0503C",
+        "#3F8A66",
+        "#F0D896"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 3.0,
+    "contourMm": 0.35,
+    "interlace": true,
+    "shadow": true,
+    "shadowMm": 0.5,
+    "shadowBlurMm": 0.8,
+    "shadowOpacity": 0.3
+  },
+  "zone": {
+    "enabled": false,
+    "every": 3,
+    "radius": 1.0
+  },
+  "video": {
+    "seconds": 20.0,
+    "holdSeconds": 3.0,
+    "fps": 30,
+    "widthPx": 1920,
+    "heightPx": 1080,
+    "zoom": 1.0
+  },
+  "composition": {
+    "central": true,
+    "shape": "kreis",
+    "radius": 0.8,
+    "corner": 0.45,
+    "frameMm": 18.0,
+    "innerFrameMm": 7.0,
+    "background": true
+  }
+}

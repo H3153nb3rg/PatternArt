@@ -132,6 +132,17 @@ public class PreviewApp extends PApplet {
                 () -> variant.circle, x -> variant.circle = x, this::isHankin));
         widgets.add(new Button(() -> "Kreise: " + (variant.circleOnly ? "nur Kreise" : "mit Sternlinien"),
                 () -> variant.circleOnly = !variant.circleOnly, () -> isHankin() && variant.circle > 0));
+        widgets.add(new Button(() -> "Komposition: " + (variant.composition.central ? "Medaillon mit Rahmen" : "Fläche"),
+                () -> variant.composition.central = !variant.composition.central, () -> true));
+        widgets.add(new Button(() -> "Medaillon: " + ("vieleck".equals(variant.composition.shape) ? "Vieleck" : "Kreis")
+                + (variant.composition.background ? ", Fond mit Muster" : ", Fond leer"), this::nextMedallion,
+                () -> variant.composition.central));
+        widgets.add(new Slider("Medaillon", "%.2f", () -> 0.3, () -> 1, 0.01,
+                () -> variant.composition.radius, x -> variant.composition.radius = x, () -> variant.composition.central));
+        widgets.add(new Slider("Eckmedaillons", "%.2f", () -> 0, () -> 0.8, 0.01,
+                () -> variant.composition.corner, x -> variant.composition.corner = x, () -> variant.composition.central));
+        widgets.add(new Slider("Rahmen", "%.0f mm", () -> 0, () -> 40, 1,
+                () -> variant.composition.frameMm, x -> variant.composition.frameMm = x, () -> variant.composition.central));
         widgets.add(new Slider("Rapporte", "%.1f", () -> 1, () -> 16, 0.5,
                 () -> variant.columns, x -> variant.columns = x, () -> true));
         widgets.add(new Slider("Musterlinie", "%.1f mm", () -> 0.1, () -> 3, 0.1,
@@ -176,6 +187,17 @@ public class PreviewApp extends PApplet {
                 this::video, () -> true));
         widgets.add(new Button(() -> "Export PNG und TIFF",
                 () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
+    }
+
+    /** Medaillon: Kreis, Vieleck, Kreis mit Fond, Vieleck mit Fond. */
+    private void nextMedallion() {
+        boolean poly = "vieleck".equals(variant.composition.shape);
+        if (!poly) {
+            variant.composition.shape = "vieleck";
+        } else {
+            variant.composition.shape = "kreis";
+            variant.composition.background = !variant.composition.background;
+        }
     }
 
     private boolean filled() {

@@ -11,6 +11,14 @@ import patternart.core.layout.PageFormat;
 import patternart.core.layout.PageLayout;
 import patternart.core.model.Motif;
 import patternart.core.model.Scene;
+import patternart.core.construct.HankinConstruction;
+import patternart.core.fill.MotifFace;
+import patternart.core.geom.Polygon;
+import patternart.core.geom.Vec2;
+import patternart.core.layout.Composer;
+import patternart.core.tiling.Tilings;
+
+import java.util.List;
 import patternart.core.render.Style;
 
 /**
@@ -91,6 +99,9 @@ public class Variant {
     /** Video vom Zeichenprozess. */
     public patternart.core.video.VideoSettings video = new patternart.core.video.VideoSettings();
 
+    /** Zentralkomposition: Medaillon mit Rahmen statt Flächenmuster. */
+    public patternart.core.layout.CompositionSettings composition = new patternart.core.layout.CompositionSettings();
+
     public PageLayout layout() {
         double w = landscape ? format.heightMm : format.widthMm;
         double h = landscape ? format.widthMm : format.heightMm;
@@ -102,11 +113,54 @@ public class Variant {
     }
 
     public Scene scene() {
+        return scene(layout());
+    }
+
+    /**
+     * Szene auf einer anderen Seite, etwa einem Vorschaubild im Varianten- oder Stilblatt. Die Rahmenmaße der
+     * Zentralkomposition werden dabei im Verhältnis zur echten Seite verkleinert.
+     */
+    public Scene scene(PageLayout layout) {
         Motif m = motif();
-        if (mode == RenderMode.LINIEN) {
-            return layout().arrange(m);
+        List<MotifFace> faces = mode == RenderMode.LINIEN ? List.of() : FaceFinder.find(m);
+        ZoneSettings z = mode == RenderMode.LINIEN ? null : zone;
+        if (composition == null || !composition.central) {
+            return layout.arrange(m, faces, z);
         }
-        return layout().arrange(m, FaceFinder.find(m), zone);
+        PageLayout page = layout();
+        double k = Math.min(layout.trimWidthMm(), layout.trimHeightMm()) / Math.min(page.trimWidthMm(), page.trimHeightMm());
+        patternart.core.layout.CompositionSettings cs = copy().composition;
+        cs.frameMm *= k;
+        cs.innerFrameMm *= k;
+        // Zentralkomposition: größte regelmäßige Fläche der Kachelung (die Rosette) in die Seitenmitte
+        Polygon rosette = centerFace();
+        Vec2 anchor = rosette != null ? rosette.centroid() : null;
+        Scene s = layout.arrange(m, faces, z, anchor);
+        Polygon placed = null;
+        if (rosette != null) {
+            double ks = layout.scale(m);
+            Vec2 c = new Vec2(layout.totalWidthMm() / 2, layout.totalHeightMm() / 2);
+            List<Vec2> pts = new java.util.ArrayList<>();
+            for (Vec2 v : rosette.vertices()) {
+                pts.add(c.add(v.sub(anchor).mul(ks)));
+            }
+            placed = new Polygon(pts);
+        }
+        return Composer.apply(s, cs, layout, placed);
+    }
+
+    /** Die Mittelfläche für die Zentralkomposition: das größte regelmäßige Vieleck der Kachelung. */
+    public Polygon centerFace() {
+        if (!HankinConstruction.ID.equals(generator)) {
+            return null;
+        }
+        Polygon best = null;
+        for (Polygon f : Tilings.byId(tiling).cellFaces()) {
+            if (f.isRegular(1e-6) && (best == null || Math.abs(f.signedArea()) > Math.abs(best.signedArea()))) {
+                best = f;
+            }
+        }
+        return best;
     }
 
     /** Alles, was der Renderer außer der Szene braucht. */

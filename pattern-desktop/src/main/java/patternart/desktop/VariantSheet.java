@@ -83,8 +83,7 @@ public final class VariantSheet {
                 double cols0 = Math.max(1, v.columns / 2);
                 patternart.core.model.Motif motif = v.motif();
                 PageLayout layout = new PageLayout(THUMB_MM, THUMB_MM, 0, cols0);
-                Scene scene = v.mode == patternart.core.fill.RenderMode.LINIEN ? layout.arrange(motif)
-                        : layout.arrange(motif, patternart.core.fill.FaceFinder.find(motif), v.zone);
+                Scene scene = v.scene(layout);
                 BufferedImage thumb = RasterExporter.renderScene(scene, v.appearance(), THUMB, 1.0);
                 int x = GAP + c * (THUMB + GAP);
                 int y = GAP + 40 + r * (THUMB + LABEL + GAP);

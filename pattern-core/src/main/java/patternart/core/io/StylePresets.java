@@ -211,6 +211,26 @@ public final class StylePresets {
                             v.band.widthMm = 2.5;
                             v.band.interlace = true;
                         }),
+                new Preset("mamluk-koran", "Mamlukischer Koran, Frontispiz",
+                        "Zentralkomposition: 16er-Rosette im Medaillon, Viertelrosetten in den Ecken, Flechtbänder im Grund, doppelter Rahmen, Gold auf Lapis",
+                        v -> {
+                            v.tiling = "sechzehn";
+                            v.contactAngle = 60;
+                            v.rosette = 0.9;
+                            v.columns = 1.5;
+                            v.landscape = false;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "gold-lapis";
+                            v.band.widthMm = 3;
+                            v.band.interlace = true;
+                            v.composition.central = true;
+                            v.composition.shape = "kreis";
+                            v.composition.radius = 0.8;
+                            v.composition.corner = 0.45;
+                            v.composition.frameMm = 18;
+                            v.composition.innerFrameMm = 7;
+                            v.composition.background = true;
+                        }),
                 new Preset("chellah-sebka", "Chellah, Rabat (Sebka-Netz)",
                         "Rautennetz aus geschwungenen Linien, angenähert an die Sebka; echte Vielpassbögen folgen nicht",
                         v -> {
