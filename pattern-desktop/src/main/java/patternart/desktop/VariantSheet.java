@@ -81,8 +81,11 @@ public final class VariantSheet {
             for (int c = 0; c < cols; c++) {
                 Variant v = grid.get(r).get(c);
                 double cols0 = Math.max(1, v.columns / 2);
-                Scene scene = new PageLayout(THUMB_MM, THUMB_MM, 0, cols0).arrange(v.motif());
-                BufferedImage thumb = RasterExporter.renderScene(scene, v.style, THUMB, 1.0);
+                patternart.core.model.Motif motif = v.motif();
+                PageLayout layout = new PageLayout(THUMB_MM, THUMB_MM, 0, cols0);
+                Scene scene = v.mode == patternart.core.fill.RenderMode.LINIEN ? layout.arrange(motif)
+                        : layout.arrange(motif, patternart.core.fill.FaceFinder.find(motif), v.zone);
+                BufferedImage thumb = RasterExporter.renderScene(scene, v.appearance(), THUMB, 1.0);
                 int x = GAP + c * (THUMB + GAP);
                 int y = GAP + 40 + r * (THUMB + LABEL + GAP);
                 g.drawImage(thumb, x, y, null);

@@ -1,0 +1,86 @@
+{
+  "name": "zellij-sechzehn",
+  "generator": "hankin",
+  "starStep": 2,
+  "tiling": "sechzehn",
+  "contactAngle": 72.0,
+  "contactOffset": 0.0,
+  "columns": 3.0,
+  "format": "A2",
+  "landscape": false,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "muster",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  },
+  "mode": "MISCHUNG",
+  "fill": {
+    "paletteName": "zellij",
+    "scheme": "analog",
+    "hue": 220.0,
+    "chroma": 0.12,
+    "palette": {
+      "name": "zellij",
+      "ground": "#1C1A1A",
+      "band": "#F2EEE6",
+      "contour": "#2A2622",
+      "fields": [
+        "#1F3F8F",
+        "#1E6B52",
+        "#D49A2A",
+        "#C8552B",
+        "#3AA6A0",
+        "#1C1A1A"
+      ],
+      "zone": [
+        "#2E55B8",
+        "#3A7FC4",
+        "#E0B04A",
+        "#D8733F",
+        "#5BC2BC",
+        "#2A2D5A"
+      ]
+    }
+  },
+  "band": {
+    "widthMm": 3.0,
+    "contourMm": 0.35
+  },
+  "zone": {
+    "enabled": true,
+    "every": 2,
+    "radius": 1.0
+  }
+}

@@ -1,6 +1,12 @@
 package patternart.core.io;
 
 import patternart.core.construct.Generators;
+import patternart.core.fill.BandSettings;
+import patternart.core.fill.FaceFinder;
+import patternart.core.fill.FillSettings;
+import patternart.core.fill.RenderMode;
+import patternart.core.fill.ZoneSettings;
+import patternart.core.render.Appearance;
 import patternart.core.layout.PageFormat;
 import patternart.core.layout.PageLayout;
 import patternart.core.model.Motif;
@@ -48,6 +54,15 @@ public class Variant {
     /** Vollständiger Stil, damit eine gespeicherte Variante nicht von späteren Preset-Änderungen abhängt. */
     public Style style = Style.construction();
 
+    /** Darstellung: Linien, Fläche oder Fläche mit Bändern. */
+    public RenderMode mode = RenderMode.LINIEN;
+
+    public FillSettings fill = new FillSettings();
+
+    public BandSettings band = new BandSettings();
+
+    public ZoneSettings zone = new ZoneSettings();
+
     public PageLayout layout() {
         double w = landscape ? format.heightMm : format.widthMm;
         double h = landscape ? format.widthMm : format.heightMm;
@@ -59,7 +74,16 @@ public class Variant {
     }
 
     public Scene scene() {
-        return layout().arrange(motif());
+        Motif m = motif();
+        if (mode == RenderMode.LINIEN) {
+            return layout().arrange(m);
+        }
+        return layout().arrange(m, FaceFinder.find(m), zone);
+    }
+
+    /** Alles, was der Renderer außer der Szene braucht. */
+    public Appearance appearance() {
+        return new Appearance(style, mode, fill.palette, band, zone);
     }
 
     public Variant copy() {

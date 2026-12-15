@@ -1,10 +1,14 @@
 package patternart.core.layout;
 
 import patternart.core.geom.Affine;
+import patternart.core.fill.MotifFace;
+import patternart.core.fill.ZoneSettings;
 import patternart.core.geom.Geometry;
+import patternart.core.geom.Polygon;
 import patternart.core.geom.Rect;
 import patternart.core.geom.Vec2;
 import patternart.core.model.ConstructionStep;
+import patternart.core.model.Face;
 import patternart.core.model.Motif;
 import patternart.core.model.Primitive;
 import patternart.core.model.Scene;
@@ -29,6 +33,16 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
     public double totalHeightMm() { return trimHeightMm + 2 * bleedMm; }
 
     public Scene arrange(Motif motif) {
+        return arrange(motif, List.of(), null);
+    }
+
+    /**
+     * Ordnet Linien und Felder an.
+     *
+     * @param faces Felder des Motivs, leer für reine Liniengrafik
+     * @param zone  Farbzonen oder {@code null}
+     */
+    public Scene arrange(Motif motif, List<MotifFace> faces, ZoneSettings zone) {
         double tile = trimWidthMm / columns;
         double scale = tile / motif.latticeA().length();
         Rect page = new Rect(0, 0, totalWidthMm(), totalHeightMm());
@@ -39,16 +53,29 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
         double shiftX = (Math.round(columns) % 2 == 0) ? tile / 2 : 0;
         Vec2 origin = new Vec2(totalWidthMm() / 2 + shiftX, totalHeightMm() / 2);
 
-        double reach = motif.primitives().stream().mapToDouble(PageLayout::extent).max().orElse(1) * scale;
+        double extent = motif.primitives().stream().mapToDouble(PageLayout::extent).max().orElse(1);
+        for (MotifFace f : faces) {
+            for (Vec2 v : f.polygon().vertices()) {
+                extent = Math.max(extent, v.length());
+            }
+        }
+        double reach = extent * scale;
         Rect expanded = new Rect(-reach, -reach, page.maxX() + reach, page.maxY() + reach);
         int range = (int) Math.ceil(Math.max(totalWidthMm(), totalHeightMm()) / Math.min(a.length(), b.length())) + 2;
 
+        Vec2 motifCenter = center(motif);
         List<Affine> placements = new ArrayList<>();
+        List<Vec2> zoneCenters = new ArrayList<>();
         for (int j = -range; j <= range; j++) {
             for (int i = -range; i <= range; i++) {
                 Vec2 c = origin.add(a.mul(i)).add(b.mul(j));
                 if (expanded.contains(c, 0)) {
-                    placements.add(Affine.scale(scale).then(Affine.translate(c.x(), c.y())));
+                    Affine t = Affine.scale(scale).then(Affine.translate(c.x(), c.y()));
+                    placements.add(t);
+                    if (zone != null && zone.enabled && zone.every > 0
+                            && Math.floorMod(i, zone.every) == 0 && Math.floorMod(j, zone.every) == 0) {
+                        zoneCenters.add(t.apply(motifCenter));
+                    }
                 }
             }
         }
@@ -66,7 +93,42 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
                 }
             }
         }
-        return new Scene(out, totalWidthMm(), totalHeightMm());
+        List<Face> placedFaces = new ArrayList<>();
+        for (Affine t : placements) {
+            for (MotifFace f : faces) {
+                Polygon p = f.polygon().transform(t);
+                if (overlaps(p, page)) {
+                    placedFaces.add(new Face(p, f.colorIndex()));
+                }
+            }
+        }
+        double zoneRadius = zone != null && zone.enabled ? zone.radius * tile : 0;
+        return new Scene(out, totalWidthMm(), totalHeightMm(), placedFaces, zoneCenters, zoneRadius);
+    }
+
+    /** Mittelpunkt der Musterlinien eines Motivs (für Farbzonen). */
+    private static Vec2 center(Motif motif) {
+        double x = 0, y = 0;
+        int n = 0;
+        for (Primitive p : motif.primitives()) {
+            if (p.role() == patternart.core.model.LineRole.PATTERN && p instanceof Primitive.Line l) {
+                x += l.segment().midpoint().x();
+                y += l.segment().midpoint().y();
+                n++;
+            }
+        }
+        return n == 0 ? Vec2.ZERO : new Vec2(x / n, y / n);
+    }
+
+    private static boolean overlaps(Polygon p, Rect page) {
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (Vec2 v : p.vertices()) {
+            minX = Math.min(minX, v.x());
+            minY = Math.min(minY, v.y());
+            maxX = Math.max(maxX, v.x());
+            maxY = Math.max(maxY, v.y());
+        }
+        return maxX >= page.minX() && minX <= page.maxX() && maxY >= page.minY() && minY <= page.maxY();
     }
 
     private static double extent(Primitive p) {

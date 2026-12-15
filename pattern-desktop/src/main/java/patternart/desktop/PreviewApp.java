@@ -1,6 +1,8 @@
 package patternart.desktop;
 
+import patternart.core.color.Palettes;
 import patternart.core.construct.EightFoldStarConstruction;
+import patternart.core.fill.RenderMode;
 import patternart.core.construct.HankinConstruction;
 import patternart.core.io.Randomizer;
 import patternart.core.io.Variant;
@@ -38,7 +40,7 @@ public class PreviewApp extends PApplet {
 
     private static final float SIDEBAR = 400;
     private static final float MARGIN = 24;
-    private static final float ROW = 30;
+    private static final float ROW = 27;
     private static final Path OUTPUT = Path.of("output");
 
     private static String startFile;
@@ -107,8 +109,23 @@ public class PreviewApp extends PApplet {
         widgets.add(new Slider("Musterlinie", "%.1f mm", () -> 0.1, () -> 3, 0.1,
                 () -> variant.style.role(LineRole.PATTERN).widthMm(),
                 x -> variant.style = variant.style.with(LineRole.PATTERN, variant.style.role(LineRole.PATTERN).withWidth(x)),
-                () -> true));
-        widgets.add(new Button(() -> "Stil: " + variant.style.name(), this::nextStyle, () -> true));
+                () -> variant.mode != RenderMode.MISCHUNG));
+        widgets.add(new Button(() -> "Darstellung: " + variant.mode.label(), this::nextMode, () -> true));
+        widgets.add(new Button(() -> "Palette: " + variant.fill.paletteName, this::nextPalette, this::filled));
+        widgets.add(new Button(() -> "Farbschema: " + variant.fill.scheme, this::nextScheme,
+                () -> filled() && harmonic()));
+        widgets.add(new Slider("Grundton", "%.0f°", () -> 0, () -> 359, 1,
+                () -> variant.fill.hue, x -> { variant.fill.hue = x; variant.fill.resolve(); },
+                () -> filled() && harmonic()));
+        widgets.add(new Slider("Bandbreite", "%.1f mm", () -> 0.5, () -> 10, 0.1,
+                () -> variant.band.widthMm, x -> variant.band.widthMm = x, () -> variant.mode == RenderMode.MISCHUNG));
+        widgets.add(new Slider("Bandkontur", "%.2f mm", () -> 0, () -> 1.5, 0.05,
+                () -> variant.band.contourMm, x -> variant.band.contourMm = x, () -> variant.mode == RenderMode.MISCHUNG));
+        widgets.add(new Button(() -> "Farbzone: " + (variant.zone.enabled ? "an, jede " + variant.zone.every + ". Rosette" : "aus"),
+                this::nextZone, this::filled));
+        widgets.add(new Slider("Zonenradius", "%.1f Rapporte", () -> 0.5, () -> 3, 0.1,
+                () -> variant.zone.radius, x -> variant.zone.radius = x, () -> filled() && variant.zone.enabled));
+        widgets.add(new Button(() -> "Stil: " + variant.style.name(), this::nextStyle, () -> variant.mode == RenderMode.LINIEN));
         widgets.add(new Button(() -> "Ebenen: " + layers(), this::nextLayerSet, () -> true));
         widgets.add(new Button(() -> variant.landscape ? "Format: A2 quer" : "Format: A2 hoch",
                 () -> variant.landscape = !variant.landscape, () -> true));
@@ -119,6 +136,50 @@ public class PreviewApp extends PApplet {
         widgets.add(new Button(() -> "Variante öffnen", () -> selectInput("Variante öffnen", "fileSelected"), () -> true));
         widgets.add(new Button(() -> "Export PNG und TIFF",
                 () -> export(RasterExporter.Format.PNG, RasterExporter.Format.TIFF), () -> true));
+    }
+
+    private boolean filled() {
+        return variant.mode != RenderMode.LINIEN;
+    }
+
+    private boolean harmonic() {
+        return "harmonisch".equals(variant.fill.paletteName);
+    }
+
+    private void nextMode() {
+        RenderMode[] m = RenderMode.values();
+        variant.mode = m[(variant.mode.ordinal() + 1) % m.length];
+        if (variant.mode != RenderMode.LINIEN) {
+            // In der Flächengrafik stören Konstruktionslinien meist: nur Musterlinien zeigen.
+            for (LineRole r : LineRole.values()) {
+                variant.style = variant.style.with(r, variant.style.role(r).withVisible(r == LineRole.PATTERN));
+            }
+        }
+    }
+
+    private static final List<String> PALETTES = List.of("zellij", "isfahan", "erde", "harmonisch");
+
+    private void nextPalette() {
+        variant.fill.paletteName = PALETTES.get((PALETTES.indexOf(variant.fill.paletteName) + 1) % PALETTES.size());
+        variant.fill.resolve();
+    }
+
+    private void nextScheme() {
+        List<String> s = Palettes.SCHEMES;
+        variant.fill.scheme = s.get((s.indexOf(variant.fill.scheme) + 1) % s.size());
+        variant.fill.resolve();
+    }
+
+    /** Aus, dann jede 2., 3., 4. Rosette. */
+    private void nextZone() {
+        if (!variant.zone.enabled) {
+            variant.zone.enabled = true;
+            variant.zone.every = 2;
+        } else if (variant.zone.every < 4) {
+            variant.zone.every++;
+        } else {
+            variant.zone.enabled = false;
+        }
     }
 
     private String typeLabel() {
@@ -200,10 +261,14 @@ public class PreviewApp extends PApplet {
 
         Graphics2D g2 = ((PGraphicsJava2D) g).g2;
         Shape oldClip = g2.getClip();
+        java.awt.Stroke oldStroke = g2.getStroke();
+        java.awt.Paint oldPaint = g2.getPaint();
         Rectangle2D page = new Rectangle2D.Double(ox, oy, pageW, pageH);
         g2.clip(page);
-        SceneRenderer.render(scene, variant.style, new Java2DCanvas(g2, page), pxPerMm, ox, oy, 0.6);
+        SceneRenderer.render(scene, variant.appearance(), new Java2DCanvas(g2, page), pxPerMm, ox, oy, 0.6);
         g2.setClip(oldClip);
+        g2.setStroke(oldStroke);
+        g2.setPaint(oldPaint);
 
         drawSidebar();
     }
@@ -295,6 +360,9 @@ public class PreviewApp extends PApplet {
             case 'h' -> toggle(LineRole.AUXILIARY);
             case 'm' -> toggle(LineRole.PATTERN);
             case 'q' -> variant.landscape = !variant.landscape;
+            case 'f' -> nextMode();
+            case 'l' -> nextPalette();
+            case 'z' -> nextZone();
             case 'r' -> random(true);
             case 'R' -> random(false);
             case 'v' -> sheet();
@@ -471,10 +539,10 @@ public class PreviewApp extends PApplet {
         @Override
         float layout(float x, float y, float w) {
             this.x = x;
-            this.y = y + 22;
+            this.y = y + 20;
             this.w = w;
             this.h = 16;
-            return y + 46;
+            return y + 40;
         }
 
         @Override

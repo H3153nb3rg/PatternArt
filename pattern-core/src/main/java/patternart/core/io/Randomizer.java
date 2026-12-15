@@ -2,6 +2,8 @@ package patternart.core.io;
 
 import patternart.core.construct.EightFoldStarConstruction;
 import patternart.core.construct.HankinConstruction;
+import patternart.core.color.Palettes;
+import patternart.core.fill.RenderMode;
 import patternart.core.render.Style;
 import patternart.core.tiling.Tiling;
 import patternart.core.tiling.Tilings;
@@ -38,8 +40,19 @@ public final class Randomizer {
         }
         v.columns = 3 + r.nextInt(6);
         v.name = (EightFoldStarConstruction.ID.equals(v.generator) ? v.generator : v.tiling) + "-zufall-" + seed;
-        List<Style> styles = Style.presets();
-        v.style = styles.get(1 + r.nextInt(styles.size() - 1));
+        if (v.mode == RenderMode.LINIEN) {
+            List<Style> styles = Style.presets();
+            v.style = styles.get(1 + r.nextInt(styles.size() - 1));
+        } else {
+            List<String> names = List.of("zellij", "isfahan", "erde", "harmonisch");
+            v.fill.paletteName = names.get(r.nextInt(names.size()));
+            v.fill.scheme = Palettes.SCHEMES.get(r.nextInt(Palettes.SCHEMES.size()));
+            v.fill.hue = r.nextInt(360);
+            v.fill.resolve();
+            v.band.widthMm = Math.round((1 + r.nextDouble() * 4) * 10) / 10.0;
+            v.zone.enabled = r.nextDouble() < 0.3;
+            v.zone.every = 2 + r.nextInt(3);
+        }
         return v;
     }
 }

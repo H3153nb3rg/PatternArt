@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /** Zeichenfläche auf Java2D; dient dem Druckexport und der Vorschau. */
@@ -37,10 +38,12 @@ public final class Java2DCanvas implements Canvas {
     }
 
     @Override
-    public void stroke(int argb, double widthPx, double[] dashPx) {
+    public void stroke(int argb, double widthPx, double[] dashPx, boolean sharp) {
         g.setColor(new Color(argb, true));
         float w = (float) widthPx;
-        if (dashPx == null) {
+        if (sharp) {
+            g.setStroke(new BasicStroke(w, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f));
+        } else if (dashPx == null) {
             g.setStroke(new BasicStroke(w, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         } else {
             float[] dash = new float[dashPx.length];
@@ -55,6 +58,36 @@ public final class Java2DCanvas implements Canvas {
     public void line(double x1, double y1, double x2, double y2) {
         line.setLine(x1, y1, x2, y2);
         g.draw(line);
+    }
+
+    @Override
+    public void polyline(double[] xy, boolean closed) {
+        g.draw(path(xy, closed));
+    }
+
+    @Override
+    public void fillPolygon(double[] xy, int argb) {
+        Path2D.Double p = path(xy, true);
+        Color c = new Color(argb, true);
+        g.setColor(c);
+        g.fill(p);
+        // Haarlinie in Feldfarbe gegen helle Fugen zwischen Nachbarfeldern durch Kantenglättung
+        java.awt.Stroke old = g.getStroke();
+        g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 4f));
+        g.draw(p);
+        g.setStroke(old);
+    }
+
+    private static Path2D.Double path(double[] xy, boolean closed) {
+        Path2D.Double p = new Path2D.Double();
+        p.moveTo(xy[0], xy[1]);
+        for (int i = 2; i < xy.length; i += 2) {
+            p.lineTo(xy[i], xy[i + 1]);
+        }
+        if (closed) {
+            p.closePath();
+        }
+        return p;
     }
 
     @Override
