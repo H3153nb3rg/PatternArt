@@ -211,6 +211,83 @@ public final class StylePresets {
                             v.band.widthMm = 2.5;
                             v.band.interlace = true;
                         }),
+                new Preset("kharraqan", "Osttürme von Kharraqan",
+                        "Ziegelrelief: Achtersterne aus hellen geschnittenen Ziegeln auf Läuferverband, alles in gebranntem Ton",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 67.5;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "ziegel";
+                            v.band.widthMm = 4;
+                            v.band.contourMm = 0;
+                            v.brick.kind = "ziegel";
+                            v.brick.lengthMm = 24;
+                            v.brick.heightMm = 6;
+                        }),
+                new Preset("mustansiriya", "Mustansiriya, Bagdad",
+                        "geschnittener Ziegel: 12er-Sterne als Flechtband aus Ziegelstücken über Läuferverband",
+                        v -> {
+                            v.tiling = "zwoelfeck";
+                            v.contactAngle = 70;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "ziegel";
+                            v.band.widthMm = 5;
+                            v.band.contourMm = 0.3;
+                            v.band.interlace = true;
+                            v.brick.kind = "ziegel";
+                            v.brick.lengthMm = 20;
+                            v.brick.heightMm = 5;
+                        }),
+                new Preset("herat-bannai", "Freitagsmoschee Herat (Banna'i)",
+                        "Banna'i: das Muster ganz aus quadratischen Ziegelköpfen gesetzt, Bänder türkis glasiert, Felder Kobalt und Ton",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 67.5;
+                            v.columns = 4;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "bannai";
+                            v.band.widthMm = 5;
+                            v.brick.kind = "bannai";
+                            v.brick.bond = "stapel";
+                            v.brick.lengthMm = 4.5;
+                            v.brick.heightMm = 4.5;
+                            v.brick.jointMm = 0.8;
+                        }),
+                new Preset("bibi-jawindi", "Grab der Bibi Jawindi, Uch Sharif",
+                        "Ziegelbau mit blau-weiß glasierten Ziegeln: Sternfelder im Läuferverband, feine Musterlinien",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 60;
+                            v.columns = 3;
+                            v.mode = RenderMode.FLAECHE;
+                            v.fill.paletteName = "blau-weiss";
+                            v.brick.kind = "ziegel";
+                            v.brick.lengthMm = 18;
+                            v.brick.heightMm = 6;
+                            v.brick.jointColor = "#E9E4D8";
+                        }),
+                new Preset("darwish-ablaq", "Darwish-Pascha-Moschee, Damaskus (Ablaq)",
+                        "Ablaq: Steinlagen in Ocker und Schwarz, darüber ein weißes Flechtband aus 8er-Sternen",
+                        v -> {
+                            v.tiling = "achteck";
+                            v.contactAngle = 72;
+                            v.columns = 3;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "blau-weiss";
+                            v.band.widthMm = 4;
+                            v.band.contourMm = 0.4;
+                            v.band.interlace = true;
+                            v.brick.kind = "ablaq";
+                            v.brick.lengthMm = 48;
+                            v.brick.heightMm = 14;
+                            v.brick.ablaqCourses = 1;
+                            v.brick.stoneLight = "#D7B46E";
+                            v.brick.stoneDark = "#2B2826";
+                            v.brick.jointColor = "#C8BFA8";
+                            v.brick.variation = 0.05;
+                        }),
                 new Preset("mamluk-koran", "Mamlukischer Koran, Frontispiz",
                         "Zentralkomposition: 16er-Rosette im Medaillon, Viertelrosetten in den Ecken, Flechtbänder im Grund, doppelter Rahmen, Gold auf Lapis",
                         v -> {

@@ -82,9 +82,23 @@ public final class Palettes {
                 List.of("#2B3E94", "#FFF6DE", "#4A6CC8", "#D0503C", "#3F8A66", "#F0D896"));
     }
 
+    /** Gebrannter Ziegel Ton in Ton, Bänder als hellere geschnittene Ziegel (Kharraqan, Mustansiriya). */
+    public static Palette brick() {
+        return new Palette("ziegel", "#B8714A", "#E2AE7C", "#6B3A22",
+                List.of("#B8714A", "#A8623F", "#C17C51", "#B06A45"),
+                List.of("#C98A5E", "#B9744C", "#D08F62", "#C17C51"));
+    }
+
+    /** Banna'i: meist unglasierter Ziegel, dazwischen Türkis und Kobalt glasiert (Herat, Samarkand). */
+    public static Palette bannai() {
+        return new Palette("bannai", "#B8714A", "#2FA7B0", "#1B3F8A",
+                List.of("#1B3F8A", "#B8714A", "#B8714A", "#C9874F", "#B8714A", "#1E8FA0"),
+                List.of("#2A55B0", "#C9874F", "#C9874F", "#E0A86A", "#C9874F", "#3BB7C0"));
+    }
+
     public static List<Palette> presets() {
         return List.of(zellij(), isfahan(), earth(), sandstone(), timurid(), iznik(), lattice(),
-                blueWhite(), marbleInlay(), goldLapis());
+                blueWhite(), marbleInlay(), goldLapis(), brick(), bannai());
     }
 
     /** Farbschemata für {@link #harmonic}. */

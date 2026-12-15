@@ -43,9 +43,21 @@ public final class SceneRenderer {
         Style style = look.style();
         boolean filled = look.mode() != RenderMode.LINIEN && look.palette() != null;
         Palette pal = look.palette();
-        canvas.clear(Colors.parse(filled ? pal.ground() : style.background()));
+        boolean bricks = look.bricks();
+        if (bricks) {
+            // Mauerwerk statt Grund und Feldern: jeder Ziegel trägt die Farbe der Stelle, an der er liegt
+            canvas.clear(Colors.parse(look.brick().jointColor));
+            Bricks.Colorer colorer = new Bricks.Colorer(scene, look);
+            for (Bricks.Brick b : Bricks.layout(scene.widthMm(), scene.heightMm(), look.brick())) {
+                double x0 = offsetX + b.x0() * pxPerMm, y0 = offsetY + b.y0() * pxPerMm;
+                double x1 = offsetX + b.x1() * pxPerMm, y1 = offsetY + b.y1() * pxPerMm;
+                canvas.fillPolygon(new double[]{x0, y0, x1, y0, x1, y1, x0, y1}, colorer.color(b));
+            }
+        } else {
+            canvas.clear(Colors.parse(filled ? pal.ground() : style.background()));
+        }
 
-        if (filled) {
+        if (filled && !bricks) {
             for (Face f : scene.faces()) {
                 canvas.fillPolygon(xy(f.polygon().vertices(), false, pxPerMm, offsetX, offsetY), faceColor(f, scene, pal));
             }
@@ -57,9 +69,11 @@ public final class SceneRenderer {
         }
 
         RoleStyle pattern = style.role(LineRole.PATTERN);
-        if (!pattern.visible()) {
+        if (!pattern.visible() || (bricks && look.brick().is("bannai"))) {
+            // Banna'i: das Muster steckt schon in den Ziegeln
             return;
         }
+
         if (look.mode() == RenderMode.MISCHUNG && look.band() != null) {
             List<Segment> segs = new ArrayList<>();
             for (Primitive p : scene.primitives()) {
@@ -70,9 +84,12 @@ public final class SceneRenderer {
             List<Polylines.Polyline> lines = Polylines.chain(segs, 1e-4);
             double band = Math.max(minStrokePx, look.band().widthMm * pxPerMm);
             double contour = look.band().contourMm * pxPerMm;
+            Runnable joints = bricks && look.brick().is("ziegel") && look.brick().bandJoints
+                    ? () -> drawBandJoints(lines, look, canvas, pxPerMm, offsetX, offsetY, band)
+                    : () -> { };
             if (look.band().interlace) {
                 drawInterlace(lines, look.band(), pal, canvas, pxPerMm, offsetX, offsetY, band,
-                        contour > 0 ? Math.max(contour, minStrokePx / 2) : 0);
+                        contour > 0 ? Math.max(contour, minStrokePx / 2) : 0, joints);
                 return;
             }
             if (contour > 0) {
@@ -85,6 +102,7 @@ public final class SceneRenderer {
             for (Polylines.Polyline pl : lines) {
                 canvas.polyline(xy(pl.points(), false, pxPerMm, offsetX, offsetY), pl.closed());
             }
+            joints.run();
         } else {
             Integer color = filled ? Colors.parse(pal.contour(), pattern.opacity()) : null;
             drawRole(scene, style, LineRole.PATTERN, canvas, pxPerMm, offsetX, offsetY, minStrokePx, color);
@@ -96,7 +114,8 @@ public final class SceneRenderer {
      * als kurzes Stück noch einmal darüber, mit seinem Schatten auf dem unteren Band.
      */
     private static void drawInterlace(List<Polylines.Polyline> lines, BandSettings bs, Palette pal, Canvas canvas,
-                                      double pxPerMm, double ox, double oy, double band, double contour) {
+                                      double pxPerMm, double ox, double oy, double band, double contour,
+                                      Runnable joints) {
         Interlace.Result res = Interlace.compute(lines, 1e-4);
         double total = band + 2 * contour;
         boolean shadow = bs.shadow && bs.shadowOpacity > 0;
@@ -126,6 +145,7 @@ public final class SceneRenderer {
             }
         }
         drawBands(all, closed, pal, canvas, band, contour);
+        joints.run();
 
         List<double[]> over = new ArrayList<>(), overShadow = new ArrayList<>(), under = new ArrayList<>(),
                 crossClip = new ArrayList<>();
@@ -183,6 +203,53 @@ public final class SceneRenderer {
                 canvas.popClip();
             }
         }
+    }
+
+    /**
+     * Querfugen über die Bänder: das Band wirkt wie aus geschnittenen Ziegeln gelegt. An Ecken wird keine Fuge
+     * gesetzt, dort stoßen die Ziegel auf Gehrung.
+     */
+    private static void drawBandJoints(List<Polylines.Polyline> lines, Appearance look, Canvas canvas, double pxPerMm,
+                                       double ox, double oy, double bandPx) {
+        double bandMm = look.band().widthMm;
+        double step = Math.max(bandMm * 1.6, look.brick().lengthMm / 2);
+        double halfPx = bandPx / 2;
+        canvas.stroke(Colors.parse(look.brick().jointColor), Math.max(0.5, look.brick().jointMm * pxPerMm * 0.6), null, true);
+        for (Polylines.Polyline pl : lines) {
+            List<Vec2> pts = new ArrayList<>(pl.points());
+            if (pl.closed()) {
+                pts.add(pts.get(0));
+            }
+            double carry = step / 2;
+            for (int i = 0; i + 1 < pts.size(); i++) {
+                Vec2 a = pts.get(i), b = pts.get(i + 1);
+                double len = a.distance(b);
+                if (len < 1e-9) {
+                    continue;
+                }
+                Vec2 u = b.sub(a).mul(1 / len);
+                Vec2 n = new Vec2(-u.y(), u.x());
+                double s = carry;
+                while (s < len) {
+                    // Abstand zur nächsten Ecke: dort keine Fuge
+                    boolean nearA = s < bandMm * 0.8 && i > 0 && turns(pts.get(i - 1), a, b);
+                    boolean nearB = len - s < bandMm * 0.8 && i + 2 < pts.size() && turns(a, b, pts.get(i + 2));
+                    if (!nearA && !nearB) {
+                        Vec2 p = a.add(u.mul(s));
+                        double px = ox + p.x() * pxPerMm, py = oy + p.y() * pxPerMm;
+                        canvas.line(px + n.x() * halfPx, py + n.y() * halfPx, px - n.x() * halfPx, py - n.y() * halfPx);
+                    }
+                    s += step;
+                }
+                carry = s - len;
+            }
+        }
+    }
+
+    private static boolean turns(Vec2 a, Vec2 b, Vec2 c) {
+        Vec2 u = b.sub(a), v = c.sub(b);
+        double l = u.length() * v.length();
+        return l > 1e-18 && u.dot(v) / l < Math.cos(Math.toRadians(8));
     }
 
     private static void drawBands(List<double[]> lines, List<Boolean> closed, Palette pal, Canvas canvas,

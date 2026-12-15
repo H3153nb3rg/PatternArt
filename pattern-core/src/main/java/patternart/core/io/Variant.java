@@ -102,6 +102,9 @@ public class Variant {
     /** Zentralkomposition: Medaillon mit Rahmen statt Flächenmuster. */
     public patternart.core.layout.CompositionSettings composition = new patternart.core.layout.CompositionSettings();
 
+    /** Ziegeldarstellung: Mauerverband, Banna'i oder Ablaq. */
+    public patternart.core.fill.BrickSettings brick = new patternart.core.fill.BrickSettings();
+
     public PageLayout layout() {
         double w = landscape ? format.heightMm : format.widthMm;
         double h = landscape ? format.widthMm : format.heightMm;
@@ -165,7 +168,7 @@ public class Variant {
 
     /** Alles, was der Renderer außer der Szene braucht. */
     public Appearance appearance() {
-        return new Appearance(style, mode, fill.palette, band, zone);
+        return new Appearance(style, mode, fill.palette, band, zone, brick);
     }
 
     public Variant copy() {

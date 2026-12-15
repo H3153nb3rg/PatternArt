@@ -3,6 +3,7 @@ package patternart.core.plot;
 import patternart.core.geom.Polylines;
 import patternart.core.geom.Polylines.Polyline;
 import patternart.core.geom.Segment;
+import patternart.core.geom.SpatialGrid;
 import patternart.core.geom.Vec2;
 
 import java.util.ArrayList;
@@ -114,7 +115,7 @@ public final class PlotPaths {
             }
         }
         double cell = Math.max(0.5, Math.sqrt((maxX - minX + 1) * (maxY - minY + 1) / entries.size()) * 2);
-        Grid grid = new Grid(cell);
+        SpatialGrid grid = new SpatialGrid(cell);
         for (int e = 0; e < entries.size(); e++) {
             Vec2 v = point(paths, entries.get(e));
             grid.addBox(e, v.x(), v.y(), v.x(), v.y());
@@ -175,7 +176,7 @@ public final class PlotPaths {
         return out;
     }
 
-    private static List<Integer> ringCells(Grid grid, Vec2 c, int ring, double cell) {
+    private static List<Integer> ringCells(SpatialGrid grid, Vec2 c, int ring, double cell) {
         List<Integer> out = new ArrayList<>();
         for (int dy = -ring; dy <= ring; dy++) {
             for (int dx = -ring; dx <= ring; dx++) {

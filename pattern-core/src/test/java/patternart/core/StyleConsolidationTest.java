@@ -129,7 +129,7 @@ class StyleConsolidationTest {
 
     @Test
     void everyStylePresetBuildsAndSurvivesJson() {
-        assertEquals(17, StylePresets.all().size());
+        assertEquals(22, StylePresets.all().size());
         for (StylePresets.Preset p : StylePresets.all()) {
             Variant v = p.load();
             Tiling t = Tilings.byId(v.tiling);

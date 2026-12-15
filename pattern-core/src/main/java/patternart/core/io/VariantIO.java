@@ -47,6 +47,9 @@ public final class VariantIO {
         if (v.composition == null) {
             v.composition = d.composition;
         }
+        if (v.brick == null) {
+            v.brick = d.brick;
+        }
         return v;
     }
 
