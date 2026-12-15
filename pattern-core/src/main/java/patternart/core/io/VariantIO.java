@@ -22,8 +22,24 @@ public final class VariantIO {
 
     public static Variant fromJson(String json) {
         Variant v = GSON.fromJson(json, Variant.class);
+        Variant d = new Variant();
         if (v.style == null) {
-            v.style = new Variant().style;
+            v.style = d.style;
+        }
+        if (v.mode == null) {
+            v.mode = d.mode;
+        }
+        if (v.fill == null) {
+            v.fill = d.fill;
+        }
+        if (v.fill.palette == null) {
+            v.fill.resolve();
+        }
+        if (v.band == null) {
+            v.band = d.band;
+        }
+        if (v.zone == null) {
+            v.zone = d.zone;
         }
         return v;
     }

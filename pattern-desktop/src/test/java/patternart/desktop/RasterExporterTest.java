@@ -79,4 +79,25 @@ class RasterExporterTest {
             return r.getImageMetadata(0);
         }
     }
+
+    @Test
+    void bandModeDrawsBandAndFieldColors() {
+        Variant v = new Variant();
+        v.format = PageFormat.A4;
+        v.dpi = 60;
+        v.mode = patternart.core.fill.RenderMode.MISCHUNG;
+        v.band.widthMm = 4;
+        BufferedImage img = RasterExporter.render(v);
+        java.util.Set<Integer> colors = new java.util.HashSet<>();
+        for (int y = 0; y < img.getHeight(); y += 3) {
+            for (int x = 0; x < img.getWidth(); x += 3) {
+                colors.add(img.getRGB(x, y) & 0xFFFFFF);
+            }
+        }
+        int band = Integer.parseInt(v.fill.palette.band().substring(1), 16);
+        assertTrue(colors.contains(band), "Bandfarbe fehlt");
+        long fieldColors = v.fill.palette.fields().stream()
+                .filter(c -> colors.contains(Integer.parseInt(c.substring(1), 16))).count();
+        assertTrue(fieldColors >= 2, "mindestens zwei Feldfarben erwartet, gefunden " + fieldColors);
+    }
 }

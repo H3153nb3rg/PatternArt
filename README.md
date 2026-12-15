@@ -2,7 +2,7 @@
 
 Werkzeug zur Erstellung islamischer und persischer geometrischer Muster für den Druck (A2, 360 dpi), als Linien- oder Flächengrafik, mit Export als PNG, TIFF und SVG sowie dem Zeichenprozess als Video.
 
-Konzept und Entscheidungen stehen im Projektdokument; dieser Stand umfasst **Phase 1 (Grundgerüst)** und **Phase 2 (Variantenvielfalt)**.
+Konzept und Entscheidungen stehen im Projektdokument; dieser Stand umfasst **Phase 1 (Grundgerüst)**, **Phase 2 (Variantenvielfalt)** und **Phase 3 (Flächengrafik und Bänder)**.
 
 ## Aufbau
 
@@ -39,9 +39,23 @@ Unter Linux und macOS `./gradlew` statt `gradlew.bat`.
 
 Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Kontaktwinkel** zur Kante; wo sie sich treffen, entsteht die Musterlinie. Der **Kontaktabstand** teilt den Startpunkt in zwei Punkte. Die Zwischenfelder jeder Kachelung (Quadrate, Dreiecke, Fliegen, ...) werden automatisch berechnet.
 
+## Darstellung
+
+| Darstellung | Inhalt |
+| --- | --- |
+| Linien | Linien mit Farbe je Rolle (Gitter, Kreise, Hilfslinien, Muster) |
+| Fläche | Felder gefärbt nach Formklasse, darüber feine Musterlinien |
+| Fläche mit Bändern | Felder plus flache Bänder mit Kontur, wie bei Zellij |
+
+Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen dieselbe Farbe, benachbarte Formklassen möglichst verschiedene.
+
+**Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
+
+**Farbzone:** Felder um jede 2., 3. oder 4. Rosette bekommen die Zonenfarben der Palette, mit weichem Übergang nach außen.
+
 ## Bedienung der Vorschau
 
-Rechts sind Knöpfe und Regler: Mustertyp, Kontaktwinkel, Kontaktabstand, Rapporte, Strichstärke, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export.
+Rechts sind Knöpfe und Regler: Mustertyp, Kontaktwinkel, Kontaktabstand, Rapporte, Strichstärke, Darstellung, Palette, Farbschema, Grundton, Bandbreite, Bandkontur, Farbzone, Zonenradius, Stil, Ebenen, Format, Zufall, Variantenblatt, Speichern, Öffnen, Export. Es werden nur die Regler gezeigt, die zur gewählten Darstellung passen.
 
 | Taste | Wirkung |
 | --- | --- |
@@ -52,6 +66,9 @@ Rechts sind Knöpfe und Regler: Mustertyp, Kontaktwinkel, Kontaktabstand, Rappor
 | `1` bis `4` | Stil: Konstruktion, Muster, Gold, Türkis |
 | `g` `c` `h` `m` | Ebenen ein/aus: Gitter, Kreise, Hilfslinien, Musterlinien |
 | `q` | Hoch- oder Querformat |
+| `f` | Darstellung: Linien, Fläche, Fläche mit Bändern |
+| `l` | nächste Palette |
+| `z` | Farbzone: aus, jede 2., 3., 4. Rosette |
 | `r` / `R` | Zufallsvariante: gleicher Typ / alles |
 | `v` | Variantenblatt (4 × 4) |
 | `s` / `o` | Variante speichern / öffnen |
