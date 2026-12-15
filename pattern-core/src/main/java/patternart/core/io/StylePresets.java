@@ -150,6 +150,17 @@ public final class StylePresets {
                             v.fill.paletteName = "isfahan";
                             v.band.widthMm = 2;
                         }),
+                new Preset("moulay-ismail", "Mausoleum Moulay Ismail, Meknès",
+                        "24er-Rosetten nach Lee mit 12er-Sternen, Zellij-Farben",
+                        v -> {
+                            v.tiling = "vierundzwanzig-zwoelf";
+                            v.contactAngle = 60;
+                            v.rosette = 1;
+                            v.columns = 2;
+                            v.mode = RenderMode.MISCHUNG;
+                            v.fill.paletteName = "zellij";
+                            v.band.widthMm = 2;
+                        }),
                 new Preset("maurisch-16", "Maurische 16er-Rosette",
                         "16er-Rosetten nach Lee mit 8er-Sternen, Zellij-Farben",
                         v -> {
