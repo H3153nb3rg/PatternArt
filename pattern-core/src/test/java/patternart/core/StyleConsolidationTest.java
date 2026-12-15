@@ -129,7 +129,7 @@ class StyleConsolidationTest {
 
     @Test
     void everyStylePresetBuildsAndSurvivesJson() {
-        assertEquals(11, StylePresets.all().size());
+        assertEquals(12, StylePresets.all().size());
         for (StylePresets.Preset p : StylePresets.all()) {
             Variant v = p.load();
             Tiling t = Tilings.byId(v.tiling);
@@ -142,6 +142,19 @@ class StyleConsolidationTest {
             assertEquals(v.rosette, back.rosette);
             assertEquals(v.contactOffset, back.contactOffset);
         }
+    }
+
+    @Test
+    void twentyFourTilingsHaveExpectedFaces() {
+        Map<Integer, Integer> a = new TreeMap<>();
+        Tilings.twentyFour().cellFaces().forEach(p -> a.merge(p.size(), 1, Integer::sum));
+        assertEquals(Map.of(24, 1, 9, 2), a);
+        Map<Integer, Integer> b = new TreeMap<>();
+        Tilings.twentyFourTwelve().cellFaces().forEach(p -> b.merge(p.size(), 1, Integer::sum));
+        assertEquals(Map.of(24, 1, 12, 1, 14, 2), b);
+        List<Segment> rosette = HankinAccess.rosetteLines(Polygon.regular(24, Vec2.ZERO, 1, 0), Math.toRadians(60), 1);
+        assertNotNull(rosette);
+        assertEquals(5 * 24, rosette.size());
     }
 
     @Test

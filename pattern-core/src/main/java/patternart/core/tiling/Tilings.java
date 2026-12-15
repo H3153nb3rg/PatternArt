@@ -89,8 +89,26 @@ public final class Tilings {
                 40, 80, 54, true);
     }
 
+    /**
+     * 24-Ecke, die sich an jeder vierten Kante berühren (Sechseckgitter), mit dreieckigen Zwischenfeldern:
+     * 24er-Rosetten wie in marokkanischen Zellij, etwa am Mausoleum Moulay Ismail.
+     */
+    public static Tiling twentyFour() {
+        double d = 2 * apothem(24);
+        return new Tiling("vierundzwanzig", "24-Ecke und Dreiecksfelder", new Vec2(d, 0), Vec2.polar(d, Math.PI / 3),
+                List.of(Polygon.regular(24, Vec2.ZERO, 1, 0)), 40, 80, 72);
+    }
+
+    /** 24-Ecke im Quadratgitter mit Zwölfecken in den Lücken: 24er-Rosetten mit 12er-Sternen. */
+    public static Tiling twentyFourTwelve() {
+        double l = (apothem(24) + apothem(12)) * Math.sqrt(2);
+        return new Tiling("vierundzwanzig-zwoelf", "24-Ecke und Zwölfecke", new Vec2(l, 0), new Vec2(0, l),
+                List.of(Polygon.regular(24, Vec2.ZERO, 1, 0), Polygon.regular(12, new Vec2(l / 2, l / 2), 1, Math.PI / 4)),
+                40, 80, 72);
+    }
+
     public static List<Tiling> all() {
-        return List.of(square(), octagon(), hexagon(), dodecagon(), girih(), decagonHexagon(), sixteen());
+        return List.of(square(), octagon(), hexagon(), dodecagon(), girih(), decagonHexagon(), sixteen(), twentyFour(), twentyFourTwelve());
     }
 
     public static Tiling byId(String id) {

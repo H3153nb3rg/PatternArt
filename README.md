@@ -37,6 +37,8 @@ Unter Linux und macOS `./gradlew` statt `gradlew.bat`.
 | Girih: Zehnecke und Fliegen | Hankin | persische 10er-Sterne |
 | Girih: Zehnecke und Sechsecke | Hankin | 10er-Muster mit großen Zehnecken, Grundlage von Tan David / Rustem Pasa und Yazd |
 | 16-Ecke und Achtecke | Hankin | 16er-Sterne mit 8er-Sternen, maurischer Stil |
+| 24-Ecke und Dreiecksfelder | Hankin | 24er-Sterne und -Rosetten im Sechseckgitter |
+| 24-Ecke und Zwölfecke | Hankin | 24er-Rosetten mit 12er-Sternen, marokkanische Zellij |
 
 Bei der Hankin-Methode starten an jeder Kantenmitte zwei Strahlen unter dem **Kontaktwinkel** zur Kante; wo sie sich treffen, entsteht die Musterlinie. Der **Kontaktabstand** teilt den Startpunkt in zwei Punkte: positiv laufen die Linien an der Kante auseinander, negativ kreuzen sie sich kurz dahinter und bilden die kleinen Rauten, die viele osmanische und persische Muster haben. Die Zwischenfelder jeder Kachelung (Quadrate, Dreiecke, Fliegen, ...) werden automatisch berechnet; bei den 10er-Kachelungen werden sie in die fünf Girih-Kacheln zerlegt (Zehneck, Fünfeck, langes Sechseck, Fliege, Raute).
 
@@ -59,6 +61,7 @@ Startvarianten für historische Stile, zum Weiterregeln. Sie treffen den Charakt
 | Banding Mashhad | breite Bänder um 16er-Rosetten; Über-unter-Flechtung folgt in Phase 5 |
 | Grid pattern (Tony Lee) | Zwölfeckraster mit sichtbaren Konstruktionslinien |
 | Dekagonales Raster, Yazd | 10er-Rosetten nach Lee |
+| Mausoleum Moulay Ismail | 24er-Rosetten nach Lee mit 12er-Sternen, Zellij-Farben |
 | Maurische 16er-Rosette | 16er-Rosetten nach Lee mit 8er-Sternen, Zellij-Farben |
 
 In der Vorschau wählt der Knopf **Stilvorlage** die nächste Vorlage. Als Dateien liegen sie unter `variants\stile\`. Das Stilblatt mit allen Vorlagen:
