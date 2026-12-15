@@ -1,0 +1,45 @@
+{
+  "name": "achter-stern-gold",
+  "generator": "achter-stern",
+  "starStep": 2,
+  "columns": 6.0,
+  "format": "A2",
+  "landscape": false,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "gold",
+    "background": "#0E2A47",
+    "roles": {
+      "GRID": {
+        "color": "#3C5A7A",
+        "widthMm": 0.15,
+        "opacity": 0.8,
+        "dashed": false,
+        "visible": false
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#6F8FB0",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": false
+      },
+      "AUXILIARY": {
+        "color": "#8FA8C2",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": false
+      },
+      "PATTERN": {
+        "color": "#C9A24A",
+        "widthMm": 0.8,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  }
+}

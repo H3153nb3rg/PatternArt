@@ -1,0 +1,45 @@
+{
+  "name": "achter-stern-konstruktion",
+  "generator": "achter-stern",
+  "starStep": 2,
+  "columns": 4.0,
+  "format": "A2",
+  "landscape": false,
+  "bleedMm": 0.0,
+  "dpi": 360,
+  "seed": 1,
+  "style": {
+    "name": "konstruktion",
+    "background": "#FBF8F1",
+    "roles": {
+      "GRID": {
+        "color": "#9C978D",
+        "widthMm": 0.15,
+        "opacity": 0.7,
+        "dashed": false,
+        "visible": true
+      },
+      "CONSTRUCTION_CIRCLE": {
+        "color": "#2F6DB5",
+        "widthMm": 0.2,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      },
+      "AUXILIARY": {
+        "color": "#C8453B",
+        "widthMm": 0.15,
+        "opacity": 1.0,
+        "dashed": true,
+        "visible": true
+      },
+      "PATTERN": {
+        "color": "#1A1A1A",
+        "widthMm": 0.6,
+        "opacity": 1.0,
+        "dashed": false,
+        "visible": true
+      }
+    }
+  }
+}
