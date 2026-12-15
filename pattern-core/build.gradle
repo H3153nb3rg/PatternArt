@@ -1,0 +1,9 @@
+// Reiner Java-Kern: keine Abhängigkeit zu Processing oder java.awt,
+// damit er später auch in der Android-App genutzt werden kann.
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    api 'com.google.code.gson:gson:2.11.0'
+}

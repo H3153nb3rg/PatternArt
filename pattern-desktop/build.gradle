@@ -1,0 +1,27 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':pattern-core')
+    implementation 'org.processing:core:4.5.8'
+}
+
+application {
+    mainClass = 'patternart.desktop.PreviewApp'
+    // Ein A2-Bild bei 360 dpi belegt rund 200 MB im Speicher.
+    applicationDefaultJvmArgs = ['-Xmx4g']
+}
+
+run {
+    workingDir = rootProject.projectDir
+}
+
+tasks.register('export', JavaExec) {
+    group = 'application'
+    description = 'Rendert eine Variante als PNG und TIFF: gradlew export --args="variants/achter-stern.json"'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'patternart.desktop.ExportCli'
+    maxHeapSize = '4g'
+    workingDir = rootProject.projectDir
+}

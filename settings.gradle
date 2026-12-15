@@ -1,0 +1,3 @@
+rootProject.name = 'patternart'
+
+include 'pattern-core', 'pattern-desktop'
