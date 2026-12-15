@@ -79,7 +79,7 @@ schreibt `output\stilblatt.png` und erzeugt die JSON-Dateien neu. Extended Yazd 
 
 Die Felder werden aus den Musterlinien berechnet. Felder gleicher Form bekommen dieselbe Farbe, benachbarte Formklassen möglichst verschiedene.
 
-**Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe), `sandstein` (roter Sandstein, weißer Marmor), `timuriden` (Türkis, Kobalt, Weiß auf Ziegel), `iznik` (Kobalt, Türkis, Tomatenrot, Grün auf Weiß), `gitter` (Holzstege, dunkle Durchbrüche, für Fläche mit Bändern) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
+**Paletten:** `zellij` (Kobalt, Smaragd, Ocker, Orange, Türkis, Schwarz, weiße Bänder), `isfahan` (Kobalt, Türkis, Ocker, Weiß), `erde` (Oliv, Ocker, Braun, Sand, Lavendel als Zonenfarbe), `sandstein` (roter Sandstein, weißer Marmor), `timuriden` (Türkis, Kobalt, Weiß auf Ziegel), `iznik` (Kobalt, Türkis, Tomatenrot, Grün auf Weiß), `gitter` (Holzstege, dunkle Durchbrüche, für Fläche mit Bändern), `blau-weiss` (Thatta), `marmor` (Pietra dura, Itimad-ud-Daula), `gold-lapis` (mamlukische Koran-Illumination) sowie `harmonisch`: aus einem Grundton im Farbraum OKLCH mit den Schemata analog, komplementär, triadisch oder Ton-in-Ton.
 
 **Farbzone:** Felder um jede 2., 3. oder 4. Rosette bekommen die Zonenfarben der Palette, mit weichem Übergang nach außen.
 

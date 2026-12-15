@@ -177,7 +177,7 @@ public class PreviewApp extends PApplet {
         }
     }
 
-    private static final List<String> PALETTES = List.of("zellij", "isfahan", "erde", "sandstein", "timuriden", "iznik", "gitter", "harmonisch");
+    private static final List<String> PALETTES = List.of("zellij", "isfahan", "erde", "sandstein", "timuriden", "iznik", "gitter", "blau-weiss", "marmor", "gold-lapis", "harmonisch");
 
     private void nextPalette() {
         variant.fill.paletteName = PALETTES.get((PALETTES.indexOf(variant.fill.paletteName) + 1) % PALETTES.size());

@@ -61,8 +61,30 @@ public final class Palettes {
                 List.of("#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0", "#F2D9A0"));
     }
 
+    /** Blau-weiße Fliesen wie in Thatta (Sindh): Kobalt und Türkis auf Weiß. */
+    public static Palette blueWhite() {
+        return new Palette("blau-weiss", "#F6F4EE", "#F6F4EE", "#1A2F6E",
+                List.of("#1F4AA8", "#F6F4EE", "#3FA0C8", "#14306E", "#BFD6EE", "#2E6CC2"),
+                List.of("#2E63CC", "#FFFFFF", "#68C0E0", "#24489A", "#DCEAF8", "#4C8AE0"));
+    }
+
+    /** Pietra dura wie am Grab des Itimad-ud-Daula: weißer Marmor mit Farbsteinen. */
+    public static Palette marbleInlay() {
+        return new Palette("marmor", "#F2EFE8", "#2A2522", "#2A2522",
+                List.of("#F2EFE8", "#B5462F", "#C9A24A", "#3E6B4F", "#E6DFD2", "#5A4A6E"),
+                List.of("#FFFFFF", "#D2603F", "#E2BE62", "#55886A", "#F2ECE0", "#7A6A92"));
+    }
+
+    /** Mamlukische Koran-Illumination: Gold und Lapislazuli, dazu Rot und Grün. */
+    public static Palette goldLapis() {
+        return new Palette("gold-lapis", "#1B2A6B", "#D4AF5A", "#6E5320",
+                List.of("#1B2A6B", "#F3E9CF", "#2F4FA8", "#B23A2A", "#2E6A4F", "#E0C277"),
+                List.of("#2B3E94", "#FFF6DE", "#4A6CC8", "#D0503C", "#3F8A66", "#F0D896"));
+    }
+
     public static List<Palette> presets() {
-        return List.of(zellij(), isfahan(), earth(), sandstone(), timurid(), iznik(), lattice());
+        return List.of(zellij(), isfahan(), earth(), sandstone(), timurid(), iznik(), lattice(),
+                blueWhite(), marbleInlay(), goldLapis());
     }
 
     /** Farbschemata für {@link #harmonic}. */

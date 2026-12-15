@@ -120,7 +120,7 @@ class StyleConsolidationTest {
 
     @Test
     void newPalettesHaveSixFields() {
-        for (String name : List.of("sandstein", "timuriden", "iznik", "gitter")) {
+        for (String name : List.of("sandstein", "timuriden", "iznik", "gitter", "blau-weiss", "marmor", "gold-lapis")) {
             var p = Palettes.presets().stream().filter(x -> x.name().equals(name)).findFirst().orElseThrow();
             assertEquals(6, p.fields().size());
             assertEquals(6, p.zone().size());
