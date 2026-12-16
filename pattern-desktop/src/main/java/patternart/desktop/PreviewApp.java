@@ -33,6 +33,8 @@ import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import javax.swing.SwingUtilities;
 
@@ -60,6 +62,8 @@ public class PreviewApp extends PApplet {
 
     private final List<Widget> widgets = new ArrayList<>();
     private Slider dragging;
+    /** Aufgeklappte Auswahlliste, sonst {@code null}. */
+    private Combo open;
 
     public static void main(String[] args) {
         if (args.length > 0) {
@@ -124,12 +128,12 @@ public class PreviewApp extends PApplet {
         return presetIndex < 0 ? "–" : StylePresets.all().get(presetIndex).label();
     }
 
-    /** Lädt die nächste Stilvorlage (Startvariante je historischem Stil). */
-    private void nextPreset() {
+    /** Lädt eine Stilvorlage (Startvariante je historischem Stil). */
+    private void setPreset(int i) {
         List<StylePresets.Preset> all = StylePresets.all();
-        presetIndex = (presetIndex + 1) % all.size();
-        variant = all.get(presetIndex).load();
-        status = "Stilvorlage: " + all.get(presetIndex).label();
+        presetIndex = i;
+        variant = all.get(i).load();
+        status = "Stilvorlage: " + all.get(i).label();
     }
 
     private Tiling tiling() {
@@ -137,10 +141,12 @@ public class PreviewApp extends PApplet {
     }
 
     private void buildWidgets() {
-        widgets.add(new Button(() -> "Stilvorlage: " + presetLabel(), this::nextPreset, () -> true));
-        widgets.add(new Button(() -> "Muster: " + typeLabel(), this::nextType, () -> true));
-        widgets.add(new Button(() -> "Sternform {8/" + variant.starStep + "}",
-                () -> variant.starStep = variant.starStep == 2 ? 3 : 2, () -> !isHankin()));
+        widgets.add(new Combo("Stilvorlage", () -> StylePresets.all().stream().map(StylePresets.Preset::label).toList(),
+                () -> presetIndex, this::setPreset, () -> true));
+        widgets.add(new Combo("Muster", () -> TYPES.stream().map(PreviewApp::typeLabel).toList(),
+                () -> TYPES.indexOf(currentType()), i -> setType(TYPES.get(i)), () -> true));
+        widgets.add(new Combo("Sternform", () -> List.of("{8/2}", "{8/3}"),
+                () -> variant.starStep == 3 ? 1 : 0, i -> variant.starStep = i == 1 ? 3 : 2, () -> !isHankin()));
         widgets.add(new Slider("Kontaktwinkel", "%.1f°", () -> tiling().minAngle(), () -> tiling().maxAngle(), 0.5,
                 () -> variant.contactAngle, x -> variant.contactAngle = x, this::isHankin));
         widgets.add(new Slider("Kontaktabstand", "%.2f", () -> -0.4, () -> 0.4, 0.01,
@@ -155,13 +161,17 @@ public class PreviewApp extends PApplet {
                 () -> variant.loop, x -> variant.loop = x, this::isHankin));
         widgets.add(new Slider("Kreise", "%.2f", () -> 0, () -> 1.5, 0.01,
                 () -> variant.circle, x -> variant.circle = x, this::isHankin));
-        widgets.add(new Button(() -> "Kreise: " + (variant.circleOnly ? "nur Kreise" : "mit Sternlinien"),
-                () -> variant.circleOnly = !variant.circleOnly, () -> isHankin() && variant.circle > 0));
-        widgets.add(new Button(() -> "Komposition: " + (variant.composition.central ? "Medaillon mit Rahmen" : "Fläche"),
-                () -> variant.composition.central = !variant.composition.central, () -> true));
-        widgets.add(new Button(() -> "Medaillon: " + ("vieleck".equals(variant.composition.shape) ? "Vieleck" : "Kreis")
-                + (variant.composition.background ? ", Fond mit Muster" : ", Fond leer"), this::nextMedallion,
-                () -> variant.composition.central));
+        widgets.add(new Combo("Kreise", () -> List.of("mit Sternlinien", "nur Kreise"),
+                () -> variant.circleOnly ? 1 : 0, i -> variant.circleOnly = i == 1, () -> isHankin() && variant.circle > 0));
+        widgets.add(new Combo("Komposition", () -> List.of("Fläche", "Medaillon mit Rahmen"),
+                () -> variant.composition.central ? 1 : 0, i -> variant.composition.central = i == 1, () -> true));
+        widgets.add(new Combo("Medaillon", () -> List.of("Kreis, Fond leer", "Vieleck, Fond leer",
+                "Kreis, Fond mit Muster", "Vieleck, Fond mit Muster"),
+                () -> ("vieleck".equals(variant.composition.shape) ? 1 : 0) + (variant.composition.background ? 2 : 0),
+                i -> {
+                    variant.composition.shape = i % 2 == 1 ? "vieleck" : "kreis";
+                    variant.composition.background = i >= 2;
+                }, () -> variant.composition.central));
         widgets.add(new Slider("Medaillon", "%.2f", () -> 0.3, () -> 1, 0.01,
                 () -> variant.composition.radius, x -> variant.composition.radius = x, () -> variant.composition.central));
         widgets.add(new Slider("Eckmedaillons", "%.2f", () -> 0, () -> 0.8, 0.01,
@@ -174,9 +184,12 @@ public class PreviewApp extends PApplet {
                 () -> variant.style.role(LineRole.PATTERN).widthMm(),
                 x -> variant.style = variant.style.with(LineRole.PATTERN, variant.style.role(LineRole.PATTERN).withWidth(x)),
                 () -> variant.mode != RenderMode.MISCHUNG));
-        widgets.add(new Button(() -> "Darstellung: " + variant.mode.label(), this::nextMode, () -> true));
-        widgets.add(new Button(() -> "Palette: " + variant.fill.paletteName, this::nextPalette, this::filled));
-        widgets.add(new Button(() -> "Farbschema: " + variant.fill.scheme, this::nextScheme,
+        widgets.add(new Combo("Darstellung", () -> java.util.Arrays.stream(RenderMode.values()).map(RenderMode::label).toList(),
+                () -> variant.mode.ordinal(), i -> setMode(RenderMode.values()[i]), () -> true));
+        widgets.add(new Combo("Palette", () -> PALETTES, () -> PALETTES.indexOf(variant.fill.paletteName),
+                i -> { variant.fill.paletteName = PALETTES.get(i); variant.fill.resolve(); }, this::filled));
+        widgets.add(new Combo("Farbschema", () -> Palettes.SCHEMES, () -> Palettes.SCHEMES.indexOf(variant.fill.scheme),
+                i -> { variant.fill.scheme = Palettes.SCHEMES.get(i); variant.fill.resolve(); },
                 () -> filled() && harmonic()));
         widgets.add(new Slider("Grundton", "%.0f°", () -> 0, () -> 359, 1,
                 () -> variant.fill.hue, x -> { variant.fill.hue = x; variant.fill.resolve(); },
@@ -186,29 +199,43 @@ public class PreviewApp extends PApplet {
                 () -> variant.mode == RenderMode.MISCHUNG || variant.brick.is("bannai")));
         widgets.add(new Slider("Bandkontur", "%.2f mm", () -> 0, () -> 1.5, 0.05,
                 () -> variant.band.contourMm, x -> variant.band.contourMm = x, () -> variant.mode == RenderMode.MISCHUNG));
-        widgets.add(new Button(() -> "Flechtband: " + (variant.band.interlace ? "über/unter" : "aus"),
-                () -> variant.band.interlace = !variant.band.interlace, () -> variant.mode == RenderMode.MISCHUNG));
+        widgets.add(new Combo("Flechtband", () -> List.of("aus", "über/unter"),
+                () -> variant.band.interlace ? 1 : 0, i -> variant.band.interlace = i == 1,
+                () -> variant.mode == RenderMode.MISCHUNG));
         widgets.add(new Slider("Schatten", "%.2f", () -> 0, () -> 0.6, 0.01,
                 () -> variant.band.shadow ? variant.band.shadowOpacity : 0,
                 x -> { variant.band.shadowOpacity = x; variant.band.shadow = x > 0; },
                 () -> variant.mode == RenderMode.MISCHUNG && variant.band.interlace));
-        widgets.add(new Button(() -> "Farbzone: " + (variant.zone.enabled ? "an, jede " + variant.zone.every + ". Rosette" : "aus"),
-                this::nextZone, this::filled));
+        widgets.add(new Combo("Farbzone", () -> List.of("aus", "jede 2. Rosette", "jede 3. Rosette", "jede 4. Rosette"),
+                () -> variant.zone.enabled ? Math.max(1, Math.min(3, variant.zone.every - 1)) : 0,
+                i -> {
+                    variant.zone.enabled = i > 0;
+                    if (i > 0) {
+                        variant.zone.every = i + 1;
+                    }
+                }, this::filled));
         widgets.add(new Slider("Zonenradius", "%.1f Rapporte", () -> 0.5, () -> 3, 0.1,
                 () -> variant.zone.radius, x -> variant.zone.radius = x, () -> filled() && variant.zone.enabled));
-        widgets.add(new Button(() -> "Ziegel: " + brickLabel(variant.brick.kind), this::nextBrick, () -> true));
-        widgets.add(new Button(() -> "Verband: " + bondLabel(variant.brick.bond), this::nextBond,
-                () -> variant.brick.active()));
+        String[] kinds = patternart.core.fill.BrickSettings.KINDS;
+        String[] bonds = patternart.core.fill.BrickSettings.BONDS;
+        widgets.add(new Combo("Ziegel", () -> java.util.Arrays.stream(kinds).map(PreviewApp::brickLabel).toList(),
+                () -> List.of(kinds).indexOf(variant.brick.kind == null ? "aus" : variant.brick.kind),
+                i -> variant.brick.kind = kinds[i], () -> true));
+        widgets.add(new Combo("Verband", () -> java.util.Arrays.stream(bonds).map(PreviewApp::bondLabel).toList(),
+                () -> List.of(bonds).indexOf(variant.brick.bond == null ? "laeufer" : variant.brick.bond),
+                i -> variant.brick.bond = bonds[i], () -> variant.brick.active()));
         widgets.add(new Slider("Ziegellänge", "%.1f mm", () -> 3, () -> 60, 0.5,
                 () -> variant.brick.lengthMm, x -> variant.brick.lengthMm = x, () -> variant.brick.active()));
         widgets.add(new Slider("Lagenhöhe", "%.1f mm", () -> 2, () -> 20, 0.5,
                 () -> variant.brick.heightMm, x -> variant.brick.heightMm = x, () -> variant.brick.active()));
         widgets.add(new Slider("Fuge", "%.1f mm", () -> 0, () -> 3, 0.1,
                 () -> variant.brick.jointMm, x -> variant.brick.jointMm = x, () -> variant.brick.active()));
-        widgets.add(new Button(() -> "Stil: " + variant.style.name(), this::nextStyle, () -> variant.mode == RenderMode.LINIEN));
-        widgets.add(new Button(() -> "Ebenen: " + layers(), this::nextLayerSet, () -> true));
-        widgets.add(new Button(() -> variant.landscape ? "Format: A2 quer" : "Format: A2 hoch",
-                () -> variant.landscape = !variant.landscape, () -> true));
+        widgets.add(new Combo("Stil", () -> Style.presets().stream().map(Style::name).toList(),
+                this::styleIndex, i -> setStyleKeepWidth(Style.presets().get(i)), () -> variant.mode == RenderMode.LINIEN));
+        widgets.add(new Combo("Ebenen", () -> List.of("nur Muster", "alle"), this::layerSetIndex,
+                i -> setLayers(i == 1), () -> true).fallback(this::layers));
+        widgets.add(new Combo("Format", () -> List.of("A2 hoch", "A2 quer"),
+                () -> variant.landscape ? 1 : 0, i -> variant.landscape = i == 1, () -> true));
         widgets.add(new Button(() -> "Zufall (gleicher Typ)", () -> random(true), () -> true));
         widgets.add(new Button(() -> "Zufall (alles)", () -> random(false), () -> true));
         widgets.add(new Button(() -> "Variantenblatt", this::sheet, () -> true));
@@ -242,35 +269,6 @@ public class PreviewApp extends PApplet {
         };
     }
 
-    /** Ziegel: aus, Mauerverband, Banna'i, Ablaq. */
-    private void nextBrick() {
-        variant.brick.kind = next(patternart.core.fill.BrickSettings.KINDS, variant.brick.kind);
-    }
-
-    private void nextBond() {
-        variant.brick.bond = next(patternart.core.fill.BrickSettings.BONDS, variant.brick.bond);
-    }
-
-    private static String next(String[] values, String current) {
-        for (int i = 0; i < values.length; i++) {
-            if (values[i].equals(current)) {
-                return values[(i + 1) % values.length];
-            }
-        }
-        return values[0];
-    }
-
-    /** Medaillon: Kreis, Vieleck, Kreis mit Fond, Vieleck mit Fond. */
-    private void nextMedallion() {
-        boolean poly = "vieleck".equals(variant.composition.shape);
-        if (!poly) {
-            variant.composition.shape = "vieleck";
-        } else {
-            variant.composition.shape = "kreis";
-            variant.composition.background = !variant.composition.background;
-        }
-    }
-
     private boolean filled() {
         return variant.mode != RenderMode.LINIEN;
     }
@@ -281,7 +279,11 @@ public class PreviewApp extends PApplet {
 
     private void nextMode() {
         RenderMode[] m = RenderMode.values();
-        variant.mode = m[(variant.mode.ordinal() + 1) % m.length];
+        setMode(m[(variant.mode.ordinal() + 1) % m.length]);
+    }
+
+    private void setMode(RenderMode mode) {
+        variant.mode = mode;
         if (variant.mode != RenderMode.LINIEN) {
             // In der Flächengrafik stören Konstruktionslinien meist: nur Musterlinien zeigen.
             for (LineRole r : LineRole.values()) {
@@ -297,12 +299,6 @@ public class PreviewApp extends PApplet {
         variant.fill.resolve();
     }
 
-    private void nextScheme() {
-        List<String> s = Palettes.SCHEMES;
-        variant.fill.scheme = s.get((s.indexOf(variant.fill.scheme) + 1) % s.size());
-        variant.fill.resolve();
-    }
-
     /** Aus, dann jede 2., 3., 4. Rosette. */
     private void nextZone() {
         if (!variant.zone.enabled) {
@@ -315,13 +311,19 @@ public class PreviewApp extends PApplet {
         }
     }
 
-    private String typeLabel() {
-        return isHankin() ? tiling().label() : "Achter-Stern (Zirkel)";
+    private static String typeLabel(String id) {
+        return EightFoldStarConstruction.ID.equals(id) ? "Achter-Stern (Zirkel)" : Tilings.byId(id).label();
+    }
+
+    private String currentType() {
+        return isHankin() ? variant.tiling : EightFoldStarConstruction.ID;
     }
 
     private void nextType() {
-        String current = isHankin() ? variant.tiling : EightFoldStarConstruction.ID;
-        String next = TYPES.get((TYPES.indexOf(current) + 1) % TYPES.size());
+        setType(TYPES.get((TYPES.indexOf(currentType()) + 1) % TYPES.size()));
+    }
+
+    private void setType(String next) {
         if (EightFoldStarConstruction.ID.equals(next)) {
             variant.generator = EightFoldStarConstruction.ID;
         } else {
@@ -332,15 +334,17 @@ public class PreviewApp extends PApplet {
         variant.name = next;
     }
 
-    private void nextStyle() {
+    private int styleIndex() {
         List<Style> presets = Style.presets();
-        int i = 0;
         for (int k = 0; k < presets.size(); k++) {
             if (presets.get(k).name().equals(variant.style.name())) {
-                i = k;
+                return k;
             }
         }
-        Style next = presets.get((i + 1) % presets.size());
+        return -1;
+    }
+
+    private void setStyleKeepWidth(Style next) {
         double w = variant.style.role(LineRole.PATTERN).widthMm();
         variant.style = next.with(LineRole.PATTERN, next.role(LineRole.PATTERN).withWidth(w));
     }
@@ -356,11 +360,21 @@ public class PreviewApp extends PApplet {
         return sb.isEmpty() ? "keine" : sb.toString();
     }
 
-    /** Schaltet zwischen "nur Muster" und "alles sichtbar" um. */
-    private void nextLayerSet() {
-        boolean all = variant.style.role(LineRole.GRID).visible();
+    /** 0 = nur Muster, 1 = alle Ebenen, -1 = eigene Auswahl (über die Tasten g, c, h, m). */
+    private int layerSetIndex() {
+        boolean all = true, onlyPattern = true;
         for (LineRole r : LineRole.values()) {
-            boolean v = r == LineRole.PATTERN || !all;
+            boolean v = variant.style.role(r).visible();
+            all &= v;
+            onlyPattern &= v == (r == LineRole.PATTERN);
+        }
+        return onlyPattern ? 0 : all ? 1 : -1;
+    }
+
+    /** Nur Muster oder alle Ebenen sichtbar. */
+    private void setLayers(boolean all) {
+        for (LineRole r : LineRole.values()) {
+            boolean v = r == LineRole.PATTERN || all;
             variant.style = variant.style.with(r, variant.style.role(r).withVisible(v));
         }
     }
@@ -412,6 +426,9 @@ public class PreviewApp extends PApplet {
         g2.setPaint(oldPaint);
 
         drawSidebar();
+        if (open != null) {
+            open.drawList();
+        }
     }
 
     private void drawSidebar() {
@@ -462,6 +479,15 @@ public class PreviewApp extends PApplet {
 
     @Override
     public void mouseWheel(processing.event.MouseEvent e) {
+        if (open != null) {
+            if (open.overList(mouseX, mouseY)) {
+                open.scrollBy(e.getCount());
+            } else {
+                open = null;
+            }
+            redraw();
+            return;
+        }
         if (mouseX >= width - SIDEBAR) {
             scroll = Math.max(0, Math.min(maxScroll, scroll + e.getCount() * 40));
             redraw();
@@ -473,9 +499,27 @@ public class PreviewApp extends PApplet {
         if (busy) {
             return;
         }
+        if (open != null) {
+            // Klick bei offener Liste: Eintrag wählen oder Liste nur schließen
+            Combo c = open;
+            open = null;
+            int i = c.itemAt(mouseX, mouseY);
+            if (i >= 0) {
+                c.choose.accept(i);
+                changed();
+            } else {
+                redraw();
+            }
+            return;
+        }
         for (Widget wd : widgets) {
             if (wd.visible() && wd.hit(mouseX, mouseY)) {
-                if (wd instanceof Slider s) {
+                if (wd instanceof Combo c) {
+                    open = c;
+                    c.listScroll = Math.max(0, c.selected.getAsInt() - 3);
+                    redraw();
+                    return;
+                } else if (wd instanceof Slider s) {
                     dragging = s;
                     s.set(mouseX);
                 } else if (wd instanceof Button b) {
@@ -484,6 +528,13 @@ public class PreviewApp extends PApplet {
                 changed();
                 return;
             }
+        }
+    }
+
+    @Override
+    public void mouseMoved() {
+        if (open != null) {
+            redraw(); // Hervorhebung des Eintrags unter der Maus
         }
     }
 
@@ -509,6 +560,10 @@ public class PreviewApp extends PApplet {
     public void keyPressed() {
         if (busy) {
             return;
+        }
+        if (open != null) {
+            open = null;
+            redraw();
         }
         switch (key) {
             case 'n' -> nextType();
@@ -695,6 +750,149 @@ public class PreviewApp extends PApplet {
             fill(0xEE);
             textAlign(LEFT, CENTER);
             text(label.get(), x + 10, y + h / 2);
+        }
+    }
+
+    /** Auswahlliste: zeigt den gewählten Wert und klappt beim Klick alle Werte auf. */
+    private final class Combo extends Widget {
+        static final float LABEL_W = 104;
+        static final float ITEM_H = 24;
+        final String name;
+        final Supplier<List<String>> options;
+        final IntSupplier selected;
+        final IntConsumer choose;
+        final BooleanSupplier shown;
+        Supplier<String> fallback = () -> "–";
+        int listScroll;
+        float lx, ly, lw;
+        int visibleItems;
+
+        Combo(String name, Supplier<List<String>> options, IntSupplier selected, IntConsumer choose, BooleanSupplier shown) {
+            this.name = name;
+            this.options = options;
+            this.selected = selected;
+            this.choose = choose;
+            this.shown = shown;
+        }
+
+        /** Text, wenn keiner der Werte passt (etwa eine eigene Ebenenauswahl). */
+        Combo fallback(Supplier<String> text) {
+            this.fallback = text;
+            return this;
+        }
+
+        @Override
+        boolean visible() {
+            return shown.getAsBoolean();
+        }
+
+        @Override
+        float layout(float x, float y, float w) {
+            this.x = x + LABEL_W;
+            this.y = y + 6;
+            this.w = w - LABEL_W;
+            this.h = ROW - 4;
+            return y + ROW + 2;
+        }
+
+        String current() {
+            List<String> o = options.get();
+            int i = selected.getAsInt();
+            return i >= 0 && i < o.size() ? o.get(i) : fallback.get();
+        }
+
+        @Override
+        void draw() {
+            fill(0xCC);
+            textAlign(LEFT, CENTER);
+            text(name, x - LABEL_W, y + h / 2);
+            boolean active = open == this;
+            boolean over = active || (open == null && hit(mouseX, mouseY));
+            fill(over ? 0x4A : 0x3A);
+            stroke(active ? color(0xC9, 0xA2, 0x4A) : color(0x55));
+            rect(x, y, w, h, 5);
+            noStroke();
+            fill(0xEE);
+            textAlign(LEFT, CENTER);
+            text(fit(current(), w - 34), x + 10, y + h / 2);
+            fill(0xAA);
+            float cx = x + w - 15, cy = y + h / 2;
+            triangle(cx - 5, cy - 2, cx + 5, cy - 2, cx, cy + 4);
+        }
+
+        /** Kürzt einen Text mit "…" auf die verfügbare Breite. */
+        String fit(String s, float max) {
+            if (textWidth(s) <= max) {
+                return s;
+            }
+            while (s.length() > 1 && textWidth(s + "…") > max) {
+                s = s.substring(0, s.length() - 1);
+            }
+            return s + "…";
+        }
+
+        /** Ordnet die Liste unter dem Feld an, bei zu wenig Platz darüber; passt beides nicht, wird gescrollt. */
+        void placeList() {
+            int n = options.get().size();
+            float below = height - (y + h) - 8;
+            float above = y - 8;
+            int fitBelow = (int) (below / ITEM_H), fitAbove = (int) (above / ITEM_H);
+            lx = x;
+            lw = w;
+            if (n <= fitBelow || fitBelow >= fitAbove) {
+                visibleItems = Math.max(1, Math.min(n, fitBelow));
+                ly = y + h + 2;
+            } else {
+                visibleItems = Math.max(1, Math.min(n, fitAbove));
+                ly = y - 2 - visibleItems * ITEM_H;
+            }
+            listScroll = Math.max(0, Math.min(listScroll, n - visibleItems));
+        }
+
+        void drawList() {
+            placeList();
+            List<String> o = options.get();
+            int sel = selected.getAsInt();
+            fill(0x2A);
+            stroke(color(0xC9, 0xA2, 0x4A));
+            rect(lx, ly, lw, visibleItems * ITEM_H, 5);
+            noStroke();
+            int hover = itemAt(mouseX, mouseY);
+            for (int k = 0; k < visibleItems; k++) {
+                int i = listScroll + k;
+                float iy = ly + k * ITEM_H;
+                if (i == hover || i == sel) {
+                    fill(i == hover ? 0x55 : 0x40);
+                    rect(lx + 2, iy + 2, lw - 4, ITEM_H - 4, 4);
+                }
+                fill(i == sel ? color(0xE8, 0xC8, 0x7A) : color(0xEE));
+                textAlign(LEFT, CENTER);
+                text(fit(o.get(i), lw - 24), lx + 10, iy + ITEM_H / 2);
+            }
+            if (o.size() > visibleItems) {
+                // Bildlaufleiste
+                float track = visibleItems * ITEM_H - 8;
+                float bar = Math.max(16, track * visibleItems / o.size());
+                float pos = (track - bar) * listScroll / (o.size() - visibleItems);
+                fill(0x77);
+                rect(lx + lw - 7, ly + 4 + pos, 4, bar, 2);
+            }
+        }
+
+        boolean overList(float mx, float my) {
+            return mx >= lx && mx <= lx + lw && my >= ly && my <= ly + visibleItems * ITEM_H;
+        }
+
+        int itemAt(float mx, float my) {
+            if (!overList(mx, my)) {
+                return -1;
+            }
+            int i = listScroll + (int) ((my - ly) / ITEM_H);
+            return i < options.get().size() ? i : -1;
+        }
+
+        void scrollBy(int steps) {
+            listScroll = Math.max(0, Math.min(options.get().size() - visibleItems, listScroll + steps));
         }
     }
 
