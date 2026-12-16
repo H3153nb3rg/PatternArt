@@ -48,6 +48,8 @@ public class PreviewApp extends PApplet {
 
     private Variant variant = new Variant();
     private Scene scene;
+    /** Im Dateidialog gewählte Datei; der Dialog ruft {@link #fileSelected} auf einem eigenen Thread auf. */
+    private volatile File pendingFile;
     private volatile String status = "Bereit";
     private volatile boolean busy;
 
@@ -348,6 +350,13 @@ public class PreviewApp extends PApplet {
 
     @Override
     public void draw() {
+        File file = pendingFile;
+        if (file != null) {
+            pendingFile = null;
+            load(file);
+            scene = null;
+        }
+        Scene scene = this.scene;
         if (scene == null) {
             try {
                 scene = variant.scene();
@@ -356,6 +365,7 @@ public class PreviewApp extends PApplet {
                 variant = new Variant();
                 scene = variant.scene();
             }
+            this.scene = scene;
         }
         background(0x33);
 
@@ -539,11 +549,14 @@ public class PreviewApp extends PApplet {
         }
     }
 
-    /** Rückruf von {@link #selectInput}. */
+    /**
+     * Rückruf von {@link #selectInput}. Läuft nicht auf dem Zeichen-Thread, deshalb wird die Datei nur übergeben
+     * und erst in {@link #draw()} geladen; sonst könnte {@code scene} mitten im Zeichnen auf {@code null} springen.
+     */
     public void fileSelected(File file) {
         if (file != null) {
-            load(file);
-            changed();
+            pendingFile = file;
+            redraw();
         }
     }
 
