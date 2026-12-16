@@ -22,10 +22,15 @@ public final class PlotPaths {
 
     /** Zuschnitt aufs Blatt (ohne Linien auf dem Blattrand), Entdoppeln, Verketten. Reihenfolge noch beliebig. */
     public static List<Polyline> prepare(List<Segment> segments, double widthMm, double heightMm) {
+        return prepare(segments, new patternart.core.geom.Rect(0, 0, widthMm, heightMm));
+    }
+
+    /** Wie oben, zugeschnitten auf die Musterfläche (bei nahtlosen Rändern kleiner als das Blatt). */
+    public static List<Polyline> prepare(List<Segment> segments, patternart.core.geom.Rect area) {
         List<Segment> clipped = new ArrayList<>();
         for (Segment s : segments) {
-            Vec2[] c = Geom.clip(s.a(), s.b(), 0, 0, widthMm, heightMm);
-            if (c != null && c[0].distance(c[1]) > 1e-4 && !onBorder(c[0], c[1], widthMm, heightMm)) {
+            Vec2[] c = Geom.clip(s.a(), s.b(), area.minX(), area.minY(), area.maxX(), area.maxY());
+            if (c != null && c[0].distance(c[1]) > 1e-4 && !onBorder(c[0], c[1], area)) {
                 clipped.add(new Segment(c[0], c[1]));
             }
         }
@@ -33,10 +38,10 @@ public final class PlotPaths {
     }
 
     /** Liegt die Strecke auf dem Blattrand? Dort zeichnet der Plotter nicht, etwa die Abschlüsse angeschnittener Bänder. */
-    private static boolean onBorder(Vec2 a, Vec2 b, double w, double h) {
-        double e = 1e-3;
-        return (Math.abs(a.x()) < e && Math.abs(b.x()) < e) || (Math.abs(a.x() - w) < e && Math.abs(b.x() - w) < e)
-                || (Math.abs(a.y()) < e && Math.abs(b.y()) < e) || (Math.abs(a.y() - h) < e && Math.abs(b.y() - h) < e);
+    private static boolean onBorder(Vec2 a, Vec2 b, patternart.core.geom.Rect r) {
+        double e = 1e-3, x0 = r.minX(), y0 = r.minY(), x1 = r.maxX(), y1 = r.maxY();
+        return (Math.abs(a.x() - x0) < e && Math.abs(b.x() - x0) < e) || (Math.abs(a.x() - x1) < e && Math.abs(b.x() - x1) < e)
+                || (Math.abs(a.y() - y0) < e && Math.abs(b.y() - y0) < e) || (Math.abs(a.y() - y1) < e && Math.abs(b.y() - y1) < e);
     }
 
     /**

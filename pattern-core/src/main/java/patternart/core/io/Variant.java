@@ -77,6 +77,9 @@ public class Variant {
     /** true = Querformat. */
     public boolean landscape = false;
 
+    /** Muster so skalieren, dass es an gegenüberliegenden Rändern zusammenpasst; übrig bleibt ein freier Rand. */
+    public boolean seamless = false;
+
     public double bleedMm = 0;
 
     public int dpi = 360;
@@ -108,7 +111,7 @@ public class Variant {
     public PageLayout layout() {
         double w = landscape ? format.heightMm : format.widthMm;
         double h = landscape ? format.widthMm : format.heightMm;
-        return new PageLayout(w, h, bleedMm, columns);
+        return new PageLayout(w, h, bleedMm, columns, seamless && (composition == null || !composition.central));
     }
 
     public Motif motif() {

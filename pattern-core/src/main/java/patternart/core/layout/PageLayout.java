@@ -25,8 +25,14 @@ import java.util.Set;
  * @param trimHeightMm Höhe des Endformats
  * @param bleedMm      Beschnittzugabe je Seite
  * @param columns      Anzahl der Rapporte über die Breite des Endformats
+ * @param seamless     Muster so skalieren, dass es links/rechts und oben/unten zusammenpasst; was dabei vom
+ *                     Format übrig bleibt, wird ein freier Rand
  */
-public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm, double columns) {
+public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm, double columns, boolean seamless) {
+
+    public PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm, double columns) {
+        this(trimWidthMm, trimHeightMm, bleedMm, columns, false);
+    }
 
     public double totalWidthMm() { return trimWidthMm + 2 * bleedMm; }
 
@@ -56,9 +62,10 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
      * genau in der Seitenmitte.
      */
     public Scene arrange(Motif motif, List<MotifFace> faces, ZoneSettings zone, Vec2 anchor) {
-        double tile = trimWidthMm / columns;
+        Seamless fit = seamless && anchor == null ? Seamless.fit(motif, this) : null;
+        double tile = fit != null ? fit.scale * motif.latticeA().length() : trimWidthMm / columns;
         double scale = tile / motif.latticeA().length();
-        Rect page = new Rect(0, 0, totalWidthMm(), totalHeightMm());
+        Rect page = fit != null ? fit.area : new Rect(0, 0, totalWidthMm(), totalHeightMm());
 
         // Ein Kachelmittelpunkt in der Seitenmitte, Spalten symmetrisch zur Mitte.
         Vec2 a = motif.latticeA().mul(scale);
@@ -67,6 +74,11 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
         Vec2 origin = anchor == null
                 ? new Vec2(totalWidthMm() / 2 + shiftX, totalHeightMm() / 2)
                 : new Vec2(totalWidthMm() / 2, totalHeightMm() / 2).sub(anchor.mul(scale));
+        if (fit != null) {
+            // Ränder genau zwischen zwei Rapporten, damit gegenüberliegende Kanten gleich aussehen
+            origin = new Vec2(totalWidthMm() / 2 + (fit.cols % 2 == 0 ? fit.periodX * scale / 2 : 0),
+                    totalHeightMm() / 2 + (fit.rows % 2 == 0 ? fit.periodY * scale / 2 : 0));
+        }
 
         double extent = motif.primitives().stream().mapToDouble(PageLayout::extent).max().orElse(1);
         for (MotifFace f : faces) {
@@ -118,7 +130,57 @@ public record PageLayout(double trimWidthMm, double trimHeightMm, double bleedMm
             }
         }
         double zoneRadius = zone != null && zone.enabled ? zone.radius * tile : 0;
-        return new Scene(out, totalWidthMm(), totalHeightMm(), placedFaces, zoneCenters, zoneRadius);
+        return new Scene(out, totalWidthMm(), totalHeightMm(), placedFaces, zoneCenters, zoneRadius,
+                fit != null ? fit.area : null);
+    }
+
+    /** Wie viele ganze Rapporte quer und hoch passen, wenn das Muster an den Rändern nahtlos sein soll. */
+    public String seamlessInfo(Motif motif) {
+        Seamless fit = Seamless.fit(motif, this);
+        return fit.cols + " × " + fit.rows + " Rapporte" + (fit.exactY ? "" : " (oben/unten seitlich versetzt)");
+    }
+
+    /**
+     * Rechteckige Periode des Gitters und die Skalierung, bei der eine ganze Zahl davon in das Endformat passt.
+     *
+     * @param periodX Breite einer Periode in Motiveinheiten (der waagerechte Gittervektor)
+     * @param periodY Höhe einer Periode; die kleinste senkrechte Kombination der Gittervektoren
+     * @param exactY  {@code false}, wenn es keine senkrechte Periode gibt (Zehnergitter mit 72°): dann zählt die
+     *                Zeilenhöhe, und oben/unten passen nur seitlich versetzt aneinander
+     */
+    private record Seamless(double periodX, double periodY, boolean exactY, int cols, int rows, double scale, Rect area) {
+
+        static Seamless fit(Motif motif, PageLayout page) {
+            Vec2 a = motif.latticeA(), b = motif.latticeB();
+            double px = Math.abs(a.x());
+            double py = Math.abs(b.y());
+            boolean exact = false;
+            for (int j = 1; j <= 6 && !exact; j++) {
+                for (int i = -12; i <= 12; i++) {
+                    Vec2 v = a.mul(i).add(b.mul(j));
+                    if (Math.abs(v.x()) < 1e-6 * px) {
+                        py = Math.abs(v.y());
+                        exact = true;
+                        break;
+                    }
+                }
+            }
+            double w = page.trimWidthMm, h = page.trimHeightMm;
+            int cols = Math.max(1, (int) Math.round(page.columns * a.length() / px));
+            // Breite füllen und so viele ganze Zeilen wie passen, oder eine Zeile mehr und dafür schmaler:
+            // genommen wird, was weniger Papier frei lässt.
+            double s1 = w / (cols * px);
+            int rows1 = Math.max(1, (int) Math.floor(h / (py * s1) + 1e-9));
+            s1 = Math.min(s1, h / (rows1 * py));
+            int rows2 = rows1 + 1;
+            double s2 = Math.min(w / (cols * px), h / (rows2 * py));
+            double used1 = cols * px * s1 * rows1 * py * s1, used2 = cols * px * s2 * rows2 * py * s2;
+            int rows = used2 > used1 ? rows2 : rows1;
+            double s = used2 > used1 ? s2 : s1;
+            double aw = cols * px * s, ah = rows * py * s;
+            double x0 = page.totalWidthMm() / 2 - aw / 2, y0 = page.totalHeightMm() / 2 - ah / 2;
+            return new Seamless(px, py, exact, cols, rows, s, new Rect(x0, y0, x0 + aw, y0 + ah));
+        }
     }
 
     /** Mittelpunkt der Musterlinien eines Motivs (für Farbzonen). */

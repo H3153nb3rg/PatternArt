@@ -69,7 +69,7 @@ public final class SvgPlot {
             if (segs.isEmpty()) {
                 continue;
             }
-            List<Polyline> paths = PlotPaths.order(PlotPaths.prepare(segs, scene.widthMm(), scene.heightMm()), cur);
+            List<Polyline> paths = PlotPaths.order(PlotPaths.prepare(segs, scene.patternArea()), cur);
             if (paths.isEmpty()) {
                 continue;
             }
