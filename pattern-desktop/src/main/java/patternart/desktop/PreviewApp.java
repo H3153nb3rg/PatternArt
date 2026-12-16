@@ -18,8 +18,12 @@ import patternart.core.tiling.Tilings;
 import processing.awt.PGraphicsJava2D;
 import processing.core.PApplet;
 
+import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.Window;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.nio.file.Path;
@@ -30,6 +34,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import javax.swing.SwingUtilities;
 
 /**
  * Bildschirmvorschau mit Reglern, Knöpfen und Tastatursteuerung. Zeichnet mit demselben Renderer wie der
@@ -89,6 +94,24 @@ public class PreviewApp extends PApplet {
         }
         buildWidgets();
         noLoop();
+        redrawOnResize();
+    }
+
+    /**
+     * Ohne {@code loop()} zeichnet Processing nach einer Größenänderung nicht neu: Sein eigener Rückruf am
+     * Canvas löst {@code redraw()} aus, bevor die Skizze die neue Größe übernimmt, und danach streckt AWT nur
+     * das alte Bild. Dieser Rückruf am Fenster läuft nach dem von Processing und zeichnet in der neuen Größe.
+     */
+    private void redrawOnResize() {
+        Window window = SwingUtilities.getWindowAncestor((Component) surface.getNative());
+        if (window != null) {
+            window.addComponentListener(new ComponentAdapter() {
+                @Override
+                public void componentResized(ComponentEvent e) {
+                    redraw();
+                }
+            });
+        }
     }
 
     private boolean isHankin() {
