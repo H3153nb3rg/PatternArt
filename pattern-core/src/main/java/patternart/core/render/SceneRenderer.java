@@ -40,6 +40,32 @@ public final class SceneRenderer {
      */
     public static void render(Scene scene, Appearance look, Canvas canvas, double pxPerMm,
                               double offsetX, double offsetY, double minStrokePx) {
+        renderContent(scene, look, canvas, pxPerMm, offsetX, offsetY, minStrokePx);
+        if (scene.area() != null) {
+            paper(scene, canvas, pxPerMm, offsetX, offsetY);
+        }
+    }
+
+    /** Papierweiß um die Musterfläche bei nahtlosen Rändern: deckt alles ab, was über die Fläche hinausragt. */
+    private static void paper(Scene scene, Canvas canvas, double pxPerMm, double offsetX, double offsetY) {
+        double w = scene.widthMm(), h = scene.heightMm();
+        var r = scene.area();
+        double[][] strips = {
+                {0, 0, w, r.minY()}, {0, r.maxY(), w, h}, {0, r.minY(), r.minX(), r.maxY()}, {r.maxX(), r.minY(), w, r.maxY()}};
+        for (double[] s : strips) {
+            if (s[2] - s[0] > 1e-6 && s[3] - s[1] > 1e-6) {
+                double x0 = offsetX + s[0] * pxPerMm, y0 = offsetY + s[1] * pxPerMm;
+                double x1 = offsetX + s[2] * pxPerMm, y1 = offsetY + s[3] * pxPerMm;
+                canvas.fillPolygon(new double[]{x0, y0, x1, y0, x1, y1, x0, y1}, PAPER);
+            }
+        }
+    }
+
+    /** Farbe des freien Randes: unbedrucktes Papier. */
+    public static final int PAPER = 0xFFFFFFFF;
+
+    private static void renderContent(Scene scene, Appearance look, Canvas canvas, double pxPerMm,
+                                      double offsetX, double offsetY, double minStrokePx) {
         Style style = look.style();
         boolean filled = look.mode() != RenderMode.LINIEN && look.palette() != null;
         Palette pal = look.palette();

@@ -236,6 +236,8 @@ public class PreviewApp extends PApplet {
                 i -> setLayers(i == 1), () -> true).fallback(this::layers));
         widgets.add(new Combo("Format", () -> List.of("A2 hoch", "A2 quer"),
                 () -> variant.landscape ? 1 : 0, i -> variant.landscape = i == 1, () -> true));
+        widgets.add(new Combo("Ränder", () -> List.of("angeschnitten", "nahtlos, mit Rand"),
+                () -> variant.seamless ? 1 : 0, i -> variant.seamless = i == 1, () -> !variant.composition.central));
         widgets.add(new Button(() -> "Zufall (gleicher Typ)", () -> random(true), () -> true));
         widgets.add(new Button(() -> "Zufall (alles)", () -> random(false), () -> true));
         widgets.add(new Button(() -> "Variantenblatt", this::sheet, () -> true));
@@ -349,6 +351,13 @@ public class PreviewApp extends PApplet {
         variant.style = next.with(LineRole.PATTERN, next.role(LineRole.PATTERN).withWidth(w));
     }
 
+    /** Rapportzahl bei nahtlosen Rändern, berechnet zusammen mit der Szene. */
+    private String seamlessText = "";
+
+    private String seamlessInfo() {
+        return seamlessText;
+    }
+
     private String layers() {
         StringBuilder sb = new StringBuilder();
         String[] names = {"Gitter", "Kreise", "Hilfslinien", "Muster"};
@@ -403,6 +412,11 @@ public class PreviewApp extends PApplet {
                 scene = variant.scene();
             }
             this.scene = scene;
+            try {
+                seamlessText = variant.layout().seamless() ? variant.layout().seamlessInfo(variant.motif()) : "";
+            } catch (RuntimeException e) {
+                seamlessText = "–";
+            }
         }
         background(0x33);
 
@@ -452,6 +466,10 @@ public class PreviewApp extends PApplet {
         y += 18;
         text("Export: " + RasterExporter.pixels(variant.layout().totalWidthMm(), variant.dpi) + " × "
                 + RasterExporter.pixels(variant.layout().totalHeightMm(), variant.dpi) + " px bei " + variant.dpi + " dpi", x, y);
+        if (variant.layout().seamless()) {
+            y += 20;
+            text("Nahtlos: " + seamlessInfo(), x, y);
+        }
         y += 20;
         text("Tasten: r Zufall, v Blatt, s speichern, e Export, x SVG, w Video", x, y);
         // Seitenleiste mit dem Mausrad verschiebbar, wenn nicht alles passt
